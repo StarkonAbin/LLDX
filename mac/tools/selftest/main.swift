@@ -141,6 +141,8 @@ case "modes":
     check(m.choice.size == Size(w: 2560, h: 1440) && m.choice.valid(for: m.device), "picking 16:9 updates the resolution")
     m.aspect = "4:3"; m.aspect = "Native"
     check(m.choice.size == Size(w: 3168, h: 1440) && m.device.decodeFps == 465, "going back to Native restores it")
+    check(ReceiverApp.version(in: "package:app.cabledisplay.other versionCode:7\r\npackage:app.cabledisplay versionCode:19\r\n") == "19"
+        && ReceiverApp.version(in: "") == nil && ReceiverApp.version(in: "package:app.cabledisplay.other versionCode:7") == nil, "reads the installed version")
     var small = Hello(token: "", model: "", w: 1920, h: 1200, rates: [60, 90], hevc: true, decodeFps: 54, aspect: "Native", panelW: 1920, panelH: 1200, maxW: 1920, maxH: 1088)
     check(Modes.sizes(for: small) == [Size(w: 1728, h: 1080), Size(w: 1440, h: 900), Size(w: 1280, h: 800), Size(w: 1152, h: 720)], "sizes stay within the video chip's limit")
     check(Modes.sizes(for: Modes.reshape(small, to: "16:9"))[0] == Size(w: 1920, h: 1080), "16:9 uses the full width of a limited chip")
@@ -169,6 +171,14 @@ case "stream":
 case "fast": // The most demanding modes offered
     streamTest(Size(w: 3168, h: 1440), 120, hevc: true)
     streamTest(Size(w: 2560, h: 1600), 120, hevc: true)
+case "receiver": // Install state on a real device: receiver SERIAL [APK to install and open]
+    let a = CommandLine.arguments, app = ReceiverApp(serial: a[2])
+    print("     profile \(app.user), installed:", app.installed ?? "no")
+    if app.installed == nil { check(!app.open(token: "x").ok, "opening a missing app is reported as a failure") }
+    if a.count > 3 {
+        let r = app.install(a[3]); check(r.ok, "installs for this profile \(r.ok ? "" : r.out)")
+        check(app.installed != nil, "then counts as installed: \(app.installed ?? "no")")
+    }
 case "aspect": // Plays the Mac's part with a real device: quit LLDX first, open it on the device, then run this
     let token = UserDefaults(suiteName: "app.cabledisplay.mac")?.string(forKey: "token") ?? ""
     let server = Server(), got = DispatchSemaphore(value: 0)

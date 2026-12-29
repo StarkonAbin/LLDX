@@ -78,9 +78,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         setStatus("Preparing device…")
         let wanted = Bundle.main.object(forInfoDictionaryKey: "ReceiverVersion") as? String ?? "1"
         work.async { [self] in
-            let info = Adb.run(["-s", s, "shell", "dumpsys", "package", "app.cabledisplay"]).out
-            let installed = info.range(of: "versionCode=\\d+", options: .regularExpression).map { info[$0].dropFirst(12) }
-            if let installed, installed == wanted { return launch(s) }
+            let app = ReceiverApp(serial: s), installed = app.installed
+            if installed == wanted { return launch(app) }
             main { [self] in
                 guard serial == s else { return }
                 let a = NSAlert()
@@ -97,17 +96,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 setStatus("Installing receiver…")
                 let apk = Bundle.main.resourceURL!.appendingPathComponent("receiver.apk").path
                 work.async { [self] in
-                    let r = Adb.run(["-s", s, "install", "-r", apk])
-                    r.ok ? launch(s) : main { self.setStatus("Install failed: " + (r.out.split(separator: "\n").last.map(String.init) ?? "unknown")) }
+                    let r = app.install(apk)
+                    r.ok ? launch(app) : main { self.setStatus("Install failed: " + (r.out.split(separator: "\n").last.map(String.init) ?? "unknown")) }
                 }
             }
         }
     }
 
-    private func launch(_ s: String) {
+    private func launch(_ app: ReceiverApp) {
+        let s = app.serial
         let r = Adb.run(["-s", s, "reverse", "tcp:\(Server.port)", "tcp:\(Server.port)"])
         guard r.ok else { return main { self.setStatus("USB link failed: \(r.out)") } }
-        Adb.run(["-s", s, "shell", "am", "start", "-n", "app.cabledisplay/.MainActivity", "--es", "token", token])
+        guard app.open(token: token).ok else {
+            return main { if self.serial == s { self.setStatus("Could not open LLDX on the device. Unplug it and plug it in again.") } }
+        }
         main { if self.serial == s, self.client == nil { self.setStatus("Waiting for the device…") } }
     }
 
