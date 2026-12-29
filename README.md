@@ -47,7 +47,7 @@ LLDX shows your Mac's picture only. It does not send sound, and touching the dev
 | Lenovo Legion Tab Gen 3 (2025) | 2560 × 1600 | 165 Hz |
 | iQOO 15 | 3168 × 1440 | 120 Hz |
 | iQOO 15R | 2750 × 1260 | 120 Hz |
-| Samsung Galaxy Tab A9+ 5G | 1920 × 1080 | 90 Hz |
+| Samsung Galaxy Tab A9+ 5G | 1728 × 1080 | 90 Hz |
 
 These are the settings LLDX has been used with, on an Apple M1 Mac. Other Android devices should work too, but have not been tried.
 
