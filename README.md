@@ -24,7 +24,7 @@ LLDX shows your Mac's picture only. It does not send sound, and touching the dev
   - **Refresh rate:** 30, 60, 90, 120, 144, 165 or 185 Hz, depending on the device, the resolution and the Mac.
   - **Larger text (Retina):** sharper, larger text when extending.
 - **Live performance** in the menu bar menu while streaming.
-- **Installs and updates the Android app** over the cable, after asking you. You can also install it yourself from **About LLDX > Android App**.
+- **Installs and updates the Android app** over the cable, after asking you. You can also press **Install App on Device** in **About LLDX > Android App**. If the device has several profiles, such as Work, it goes to the one you are using.
 - **High refresh rate:** if the device's refresh rate limit is lower than the rate you chose, LLDX raises it while streaming and puts it back afterwards.
 
 ### On the Android device
@@ -40,15 +40,16 @@ LLDX shows your Mac's picture only. It does not send sound, and touching the dev
 3. **Send:** the video travels over the USB cable using `adb`, Google's tool for connecting to Android devices.
 4. **Show:** the device's video hardware decodes it straight to the screen, then tells the Mac it is done. If the device falls behind, LLDX skips pictures instead of letting a delay build up.
 
-### What to expect
+## Tested devices
 
-| Tested device | Setting | Pictures shown per second |
+| Device | Resolution | Refresh rate |
 |---|---|---|
-| Lenovo Legion Tab (TB321FU) | 2560 × 1600 at 120 Hz | about 119 |
-| Lenovo Legion Tab (TB321FU) | 2560 × 1600 at 165 Hz | about 142, varies |
-| Samsung tablet (SM-X216B) | 1728 × 1080 at 90 Hz | about 76 |
+| Lenovo Legion Tab Gen 3 (2025) | 2560 × 1600 | 165 Hz |
+| iQOO 15 | 3168 × 1440 | 120 Hz |
+| iQOO 15R | 2750 × 1260 | 120 Hz |
+| Samsung Galaxy Tab A9+ 5G | 1920 × 1080 | 90 Hz |
 
-Measured with constant motion on an Apple M1 Mac. Your results will depend on your devices.
+These are the settings LLDX has been used with, on an Apple M1 Mac. Other Android devices should work too, but have not been tried.
 
 ## Is it safe?
 
@@ -89,7 +90,7 @@ You need an Apple silicon Mac with macOS 13 or later, an Android 8.0 or later ta
 2. In Developer options, turn on **USB debugging**.
 3. Plug in the cable and accept the prompt.
 
-The Mac then offers to install the Android app. After that, choose **Mirror** or **Extend**.
+The Mac then offers to install the Android app. If it doesn't, click the LLDX icon in the menu bar, open **About LLDX > Android App** and press **Install App on Device**. After that, choose **Mirror** or **Extend**.
 
 ### Build it yourself
 
