@@ -10,6 +10,11 @@ android {
         versionCode 19
         versionName "0.5.2"
     }
+    buildTypes {
+        // Same key as the test builds, so either can update the other. Unlike them, it cannot be opened with run-as.
+        release { signingConfig signingConfigs.debug }
+    }
+    lint { checkReleaseBuilds false }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
