@@ -2,6 +2,9 @@
 
 A.B.C: A is set by the owner, B is a new feature, C is a fix or revision. Before 0.3.0 the last number rose with every build.
 
+## 0.6.0
+- The About window has two tabs: About, and Android App with an "Install App on Device" button.
+
 ## 0.5.3
 - The Mac app checks and installs the Android app for the profile in use. Before, a copy in another profile (Work, Private space) made it wait forever instead of offering to install.
 - It says so when the Android app can't be opened.

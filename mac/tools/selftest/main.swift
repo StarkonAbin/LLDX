@@ -143,6 +143,7 @@ case "modes":
     check(m.choice.size == Size(w: 3168, h: 1440) && m.device.decodeFps == 465, "going back to Native restores it")
     check(ReceiverApp.version(in: "package:app.cabledisplay.other versionCode:7\r\npackage:app.cabledisplay versionCode:19\r\n") == "19"
         && ReceiverApp.version(in: "") == nil && ReceiverApp.version(in: "package:app.cabledisplay.other versionCode:7") == nil, "reads the installed version")
+    check(Installer.reason("adb: failed\nFailure [INSTALL_FAILED_USER_RESTRICTED: x]").contains("Developer options") && Installer.reason("a\nlast line\n") == "last line", "explains a failed install")
     var small = Hello(token: "", model: "", w: 1920, h: 1200, rates: [60, 90], hevc: true, decodeFps: 54, aspect: "Native", panelW: 1920, panelH: 1200, maxW: 1920, maxH: 1088)
     check(Modes.sizes(for: small) == [Size(w: 1728, h: 1080), Size(w: 1440, h: 900), Size(w: 1280, h: 800), Size(w: 1152, h: 720)], "sizes stay within the video chip's limit")
     check(Modes.sizes(for: Modes.reshape(small, to: "16:9"))[0] == Size(w: 1920, h: 1080), "16:9 uses the full width of a limited chip")
@@ -179,6 +180,17 @@ case "receiver": // Install state on a real device: receiver SERIAL [APK to inst
         let r = app.install(a[3]); check(r.ok, "installs for this profile \(r.ok ? "" : r.out)")
         check(app.installed != nil, "then counts as installed: \(app.installed ?? "no")")
     }
+case "installer": // What the Install App on Device button does: installer SERIAL APK
+    let a = CommandLine.arguments, i = Installer(apk: a[3])
+    var done = ""
+    i.onInstalled = { done = $0 }
+    i.install(); check(!i.busy, "nothing happens without a device")
+    i.attached([a[2]: "device", "locked": "unauthorized"])
+    check(i.devices.map(\.id) == [a[2]] && i.chosen == a[2], "offers only devices that allow it")
+    i.install(); check(i.busy, "shows that it is installing")
+    let end = Date() + 30
+    while i.busy && Date() < end { RunLoop.main.run(until: Date() + 0.1) }
+    check(done == a[2], i.message)
 case "aspect": // Plays the Mac's part with a real device: quit LLDX first, open it on the device, then run this
     let token = UserDefaults(suiteName: "app.cabledisplay.mac")?.string(forKey: "token") ?? ""
     let server = Server(), got = DispatchSemaphore(value: 0)
@@ -229,10 +241,13 @@ case "display": // One display per process, as in the app: display 2560 1600 60 
         exit(failed ? 1 : 0)
     }
     NSApplication.shared.run() // macOS only refreshes the display list inside a real event loop.
-case "window": // Renders a window to a PNG: window chooser|about out.png
+case "window": // Renders a window to a PNG: window chooser|about|android out.png
     let h = Hello(token: "", model: "LENOVO Legion Tab", w: 2560, h: 1600, rates: [60, 120, 165], hevc: true, decodeFps: 486, aspect: "Native", panelW: 2560, panelH: 1600)
+    let demo = Installer(apk: "")
+    if CommandLine.arguments.count > 4 { demo.attached(Dictionary(uniqueKeysWithValues: CommandLine.arguments[4...].map { ($0, "device") })) }
     NSApplication.shared.applicationIconImage = NSImage(contentsOfFile: "../assets/AppIcon.icns")
-    let view = CommandLine.arguments[2] == "about" ? AnyView(About()) : AnyView(Chooser(model: ChooserModel(.standard(for: h), h)) { _, _ in })
+    let view = CommandLine.arguments[2] == "about" ? AnyView(AboutWindow(installer: Installer(apk: "")))
+        : CommandLine.arguments[2] == "android" ? AnyView(AndroidApp(installer: demo).frame(width: 328, height: 250)) : AnyView(Chooser(model: ChooserModel(.standard(for: h), h)) { _, _ in })
     if CommandLine.arguments[2] == "rates" { print(Modes.rates(for: Size(w: 2560, h: 1600), device: h)) }
     let win = NSWindow(contentViewController: NSHostingController(rootView: view))
     NSApplication.shared.appearance = NSAppearance(named: .aqua)

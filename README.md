@@ -24,7 +24,7 @@ LLDX shows your Mac's picture only. It does not send sound, and touching the dev
   - **Refresh rate:** 30, 60, 90, 120, 144, 165 or 185 Hz, depending on the device, the resolution and the Mac.
   - **Larger text (Retina):** sharper, larger text when extending.
 - **Live performance** in the menu bar menu while streaming.
-- **Installs and updates the Android app** over the cable, after asking you.
+- **Installs and updates the Android app** over the cable, after asking you. You can also install it yourself from **About LLDX > Android App**.
 - **High refresh rate:** if the device's refresh rate limit is lower than the rate you chose, LLDX raises it while streaming and puts it back afterwards.
 
 ### On the Android device

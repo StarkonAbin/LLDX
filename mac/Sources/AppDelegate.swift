@@ -21,6 +21,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statsLine: String?
     private var panelRate: Int?
     private let defaults = UserDefaults.standard
+    private let apk = Bundle.main.resourceURL!.appendingPathComponent("receiver.apk").path
+    private lazy var installer = Installer(apk: apk)
 
     private lazy var token: String = {
         if let t = defaults.string(forKey: "token") { return t }
@@ -34,6 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ n: Notification) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = NSImage(systemSymbolName: "laptopcomputer.and.iphone", accessibilityDescription: "LLDX")
+        installer.onInstalled = { [weak self] s in self?.installed(s) }
         refreshMenu()
         guard Adb.path != nil else { return setStatus("adb is missing. Install Android platform-tools.") }
         if !CGPreflightScreenCaptureAccess() { CGRequestScreenCaptureAccess() }
@@ -53,6 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: Devices
 
     private func devices(_ d: [String: String]) {
+        installer.attached(d)
         declined.formIntersection(d.keys)
         if let s = serial, d[s] != "device" { unplugged() }
         guard serial == nil else { return }
@@ -90,17 +94,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 NSApp.activate(ignoringOtherApps: true)
                 guard a.runModal() == .alertFirstButtonReturn else {
                     declined.insert(s); serial = nil
-                    return setStatus("Receiver not installed. Reconnect to try again.")
+                    return setStatus("App not installed. Install it from About LLDX.")
                 }
                 guard serial == s else { return }
                 setStatus("Installing receiver…")
-                let apk = Bundle.main.resourceURL!.appendingPathComponent("receiver.apk").path
                 work.async { [self] in
                     let r = app.install(apk)
                     r.ok ? launch(app) : main { self.setStatus("Install failed: " + (r.out.split(separator: "\n").last.map(String.init) ?? "unknown")) }
                 }
             }
         }
+    }
+
+    /// Installed from the Android App tab: connect to it, unless another device is in use.
+    private func installed(_ s: String) {
+        declined.remove(s)
+        guard serial == nil || serial == s else { return }
+        serial = s
+        work.async { [self] in launch(ReceiverApp(serial: s)) }
     }
 
     private func launch(_ app: ReceiverApp) {
@@ -310,7 +321,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func about() {
         if aboutWindow == nil {
-            let w = NSWindow(contentViewController: NSHostingController(rootView: About()))
+            let w = NSWindow(contentViewController: NSHostingController(rootView: AboutWindow(installer: installer)))
             w.title = "About LLDX"
             w.styleMask = [.titled, .closable]
             w.isReleasedWhenClosed = false
