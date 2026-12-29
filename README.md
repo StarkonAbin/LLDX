@@ -45,7 +45,7 @@ LLDX shows your Mac's picture only. It does not send sound, and touching the dev
 | Tested device | Setting | Pictures shown per second |
 |---|---|---|
 | Lenovo Legion Tab (TB321FU) | 2560 × 1600 at 120 Hz | about 119 |
-| Lenovo Legion Tab (TB321FU) | 2560 × 1440 at 165 Hz | about 145, varies |
+| Lenovo Legion Tab (TB321FU) | 2560 pixels wide at 165 Hz | about 145, varies |
 | Samsung tablet (SM-X216B) | 1728 × 1080 at 90 Hz | about 76 |
 
 Measured with constant motion on an Apple M1 Mac. Your results will depend on your devices.
