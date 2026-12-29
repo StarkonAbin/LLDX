@@ -45,7 +45,7 @@ LLDX shows your Mac's picture only. It does not send sound, and touching the dev
 | Tested device | Setting | Pictures shown per second |
 |---|---|---|
 | Lenovo Legion Tab (TB321FU) | 2560 × 1600 at 120 Hz | about 119 |
-| Lenovo Legion Tab (TB321FU) | 2560 pixels wide at 165 Hz | about 145, varies |
+| Lenovo Legion Tab (TB321FU) | 2560 × 1600 at 165 Hz | about 142, varies |
 | Samsung tablet (SM-X216B) | 1728 × 1080 at 90 Hz | about 76 |
 
 Measured with constant motion on an Apple M1 Mac. Your results will depend on your devices.
@@ -69,26 +69,28 @@ Measured with constant motion on an Apple M1 Mac. Your results will depend on yo
 
 ## Getting started
 
-You need:
+**[Download LLDX for Mac](https://github.com/StarkonAbin/LLDX/releases/latest)** (the Android app is included)
 
-- An Apple silicon Mac with macOS 13 or later
-- An Android 8.0 or later tablet or phone, and a USB cable that carries data
-- `adb`: `brew install android-platform-tools`
+You need an Apple silicon Mac with macOS 13 or later, an Android 8.0 or later tablet or phone, and a USB cable that carries data.
 
-There is no ready-made download yet, so LLDX has to be built from source. That also needs Apple's Command Line Tools, JDK 17, the Android SDK (API 34) and Gradle 8.9. Run `gradle assembleDebug` once in `android/` to download its dependencies, then:
+**On the Mac**
 
-```bash
-cd mac
-./build.sh
-./install.sh
-```
+1. Install `adb`, Google's tool for connecting to Android devices. With [Homebrew](https://brew.sh): `brew install android-platform-tools`
+2. Open the downloaded file and drag **LLDX** to **Applications**.
+3. Open LLDX. macOS will block it the first time, because LLDX is not registered with Apple. If you are happy to trust it, go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
+4. Allow LLDX under **Privacy & Security > Screen Recording**, then reopen it. It appears in the menu bar.
 
-Then:
+**On the Android device**
 
-1. On the Mac, allow LLDX under **System Settings > Privacy & Security > Screen Recording**.
-2. On the device, turn on **Developer options > USB debugging**.
-3. Plug in the cable and accept the prompt on the device.
-4. Choose **Mirror** or **Extend** on the Mac.
+1. Turn on **Developer options**: in Settings, find the **Build number** and tap it seven times.
+2. In Developer options, turn on **USB debugging**.
+3. Plug in the cable and accept the prompt.
+
+The Mac then offers to install the Android app. After that, choose **Mirror** or **Extend**.
+
+### Build it yourself
+
+You also need Apple's Command Line Tools, JDK 17, the Android SDK (API 34) and Gradle 8.9. Run `gradle assembleDebug` once in `android/` to download its dependencies, then run `./build.sh` and `./install.sh` in `mac/`.
 
 More detail is in the [development notes](docs/DEVELOPMENT.md), and each version's changes are in the [changelog](CHANGELOG.md).
 

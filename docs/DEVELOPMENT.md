@@ -11,7 +11,8 @@ Extend mode creates a monitor with CGVirtualDisplay, an undocumented macOS featu
 break it and it would not be accepted on the Mac App Store.
 
 Needs: Apple silicon Mac with macOS 13 or later, `adb`, USB debugging on the device.
-`./install.sh` switches to the latest build. 
+`./install.sh` switches to the latest build. `./package.sh` makes the download for a GitHub release.
+
 
 See `../CHANGELOG.md` for what each version added. Versions are A.B.C, raised once per request with `mac/version.sh`: A (`major`) only when the owner says so, B (`feature`)
 for each new feature request, C (`fix`) for each fix or revision of something that exists. Raising one resets those after
