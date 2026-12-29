@@ -2,22 +2,14 @@
 
 A.B.C: A is set by the owner, B is a new feature, C is a fix or revision. Before 0.3.0 the last number rose with every build.
 
+## 0.7.0
+- LLDX offers to download adb from Google when the Mac does not have it, so nobody needs Homebrew or Terminal. It checks Google's signature before using it.
+- The About tab has an "Official Github" button that opens LLDX's page.
+- The download window shows how to open LLDX when macOS blocks it, with a guide whose "Take Me There" button opens the right settings page.
+
 ## 0.6.0
-Everything new since 0.5.0, including the smaller 0.5.1 to 0.5.3 updates below.
-
-**New**
-- **No Homebrew or Terminal needed:** if your Mac doesn't have `adb`, LLDX offers to download it from Google, and checks Google's signature before using it.
-- **Install App on Device:** a new Android App tab in About LLDX puts the app on your device if it is missing.
-- **Official Github:** a button in About LLDX that opens this page.
-- **Help with opening LLDX:** the download window shows what to do when macOS blocks LLDX, with a guide whose **Take Me There** button opens the right setting.
-- **90 Hz at larger sizes** on tablets whose video chip is faster than it promises (Samsung SM-X216B).
-
-**Fixed**
-- Tablets whose screen is larger than their video chip can handle (Samsung SM-X216B) now work: only sizes that fit are offered.
-- If the Android app was only in another profile, such as Work or Private space, the Mac waited forever instead of offering to install it.
-- Installing the Android app while LLDX was streaming could get stuck.
-- The Mac app keeps trying when its port is briefly taken, instead of never connecting.
-- LLDX says so when the Android app can't be opened.
+- The About window has two tabs: About, and Android App with an "Install App on Device" button.
+- Installing the Android app while LLDX is streaming no longer gets stuck.
 
 ## 0.5.3
 - The Mac app checks and installs the Android app for the profile in use. Before, a copy in another profile (Work, Private space) made it wait forever instead of offering to install.
