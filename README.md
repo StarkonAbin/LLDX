@@ -1,0 +1,99 @@
+<p align="center"><img src="assets/icon.jpg" width="140" alt="LLDX icon"></p>
+
+<h1 align="center">LLDX</h1>
+<p align="center"><b>Low Latency Display Extension</b><br>Use your Android tablet or phone as a second screen for your Mac, over a USB cable.</p>
+
+## What is LLDX?
+
+LLDX (Low Latency Display Extension) is similar to Apple Sidecar, but for **Android tablets and phones**, through a **wired connection**. Plug your device into your Mac, choose Mirror or Extend, and it becomes a display.
+
+It has two parts: a menu bar app for the Mac, and a small receiver app for Android, which the Mac app installs for you.
+
+LLDX shows your Mac's picture only. It does not send sound, and touching the device does not control the Mac.
+
+## All LLDX functions
+
+### On the Mac
+
+- **Mirror:** show the same picture as your Mac's screen.
+- **Extend:** use the device as an extra display with its own space for windows.
+- **Asks when you plug in:** LLDX finds the device, opens the receiver, and asks how you want to use it. It remembers your last settings for each device.
+- **Display Preferences:**
+  - **Aspect ratio:** Native, 21:9, 18:9, 16:9, 16:10, 5:4 or 4:3.
+  - **Resolution:** the device's own resolution and smaller sizes. Only sizes the device can play are offered.
+  - **Refresh rate:** 30, 60, 90, 120, 144, 165 or 185 Hz, depending on the device, the resolution and the Mac.
+  - **Larger text (Retina):** sharper, larger text when extending.
+- **Live performance** in the menu bar menu while streaming.
+- **Installs and updates the Android app** over the cable, after asking you.
+- **High refresh rate:** if the device's refresh rate limit is lower than the rate you chose, LLDX raises it while streaming and puts it back afterwards.
+
+### On the Android device
+
+- **Aspect ratio button:** the same ratios as on the Mac, plus **Custom**. Drag the corners to fit the picture to your screen, with the aspect ratio and resolution shown as you drag. This is useful for phones with rounded corners.
+- **Performance button:** shows a small green fps counter at the top left. It reads 0 when nothing on the screen is moving, because unchanged pictures are not sent again.
+- **Out of the way:** the buttons fade when not in use. Tap the screen to bring them back.
+
+## How does LLDX work?
+
+1. **Capture:** the Mac app captures the screen with Apple's ScreenCaptureKit. For Extend, it first creates a virtual display, which macOS treats like a real monitor.
+2. **Compress:** the Mac's video hardware compresses each picture (HEVC, or H.264 for devices without HEVC).
+3. **Send:** the video travels over the USB cable using `adb`, Google's tool for connecting to Android devices.
+4. **Show:** the device's video hardware decodes it straight to the screen, then tells the Mac it is done. If the device falls behind, LLDX skips pictures instead of letting a delay build up.
+
+### What to expect
+
+| Tested device | Setting | Pictures shown per second |
+|---|---|---|
+| Lenovo Legion Tab (TB321FU) | 2560 × 1600 at 120 Hz | about 119 |
+| Lenovo Legion Tab (TB321FU) | 2560 × 1440 at 165 Hz | about 145, varies |
+| Samsung tablet (SM-X216B) | 1728 × 1080 at 90 Hz | about 76 |
+
+Measured with constant motion on an Apple M1 Mac. Your results will depend on your devices.
+
+## Is it safe?
+
+**What LLDX does to protect you**
+
+- **Your screen stays between your Mac and your device.** The video goes through the cable, not over Wi-Fi or the internet. LLDX has no account, ads, analytics or server.
+- **Only accepts local connections.** The Mac app listens only on the Mac itself, and a connection must present a pairing token, so other programs can't simply connect and watch.
+- **Doesn't record.** Pictures are streamed, not saved.
+- **The code is all here,** so you can read it or build it yourself.
+
+**What you should know before using it**
+
+- **The Mac app needs the Screen Recording permission,** because showing your screen elsewhere requires capturing it.
+- **The Android app asks for network access.** It uses it only to reach the USB connection, at the device's own local address.
+- **It needs USB debugging.** This is a powerful setting: a computer you approve can install apps and read data on the device. Only approve computers you trust, and turn it off when you don't need it.
+- **It uses an undocumented macOS feature** to create the extra display. A macOS update could break Extend.
+- **It has not had an independent security review,** and it is not signed with an Apple Developer ID or available in an app store. Treat it as a hobby project.
+
+## Getting started
+
+You need:
+
+- An Apple silicon Mac with macOS 13 or later
+- An Android 8.0 or later tablet or phone, and a USB cable that carries data
+- `adb`: `brew install android-platform-tools`
+
+There is no ready-made download yet, so LLDX has to be built from source. That also needs Apple's Command Line Tools, JDK 17, the Android SDK (API 34) and Gradle 8.9. Run `gradle assembleDebug` once in `android/` to download its dependencies, then:
+
+```bash
+cd mac
+./build.sh
+./install.sh
+```
+
+Then:
+
+1. On the Mac, allow LLDX under **System Settings > Privacy & Security > Screen Recording**.
+2. On the device, turn on **Developer options > USB debugging**.
+3. Plug in the cable and accept the prompt on the device.
+4. Choose **Mirror** or **Extend** on the Mac.
+
+More detail is in the [development notes](docs/DEVELOPMENT.md), and each version's changes are in the [changelog](CHANGELOG.md).
+
+## How was it created?
+
+LLDX was vibecoded by **Starkon** using **Claude**: the ideas, direction and testing on real devices came from Starkon, and the code was written by Claude. The icon was generated with **Gemini**.
+
+LLDX is an independent project and is not affiliated with Apple, Google, Lenovo or Samsung.

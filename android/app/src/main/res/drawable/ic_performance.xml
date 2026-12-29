@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn to match the performance icon in the Mac app's menu. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="26dp" android:height="26dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.5"
+        android:pathData="M2.75,12 a9.25,9.25 0 1 0 18.5,0 a9.25,9.25 0 1 0 -18.5,0 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M11.15,6.33 a.85,.85 0 1 0 1.7,0 a.85,.85 0 1 0 -1.7,0 M7.11,8 a.85,.85 0 1 0 1.7,0 a.85,.85 0 1 0 -1.7,0 M5.43,12 a.85,.85 0 1 0 1.7,0 a.85,.85 0 1 0 -1.7,0 M7.11,16 a.85,.85 0 1 0 1.7,0 a.85,.85 0 1 0 -1.7,0 M15.09,16 a.85,.85 0 1 0 1.7,0 a.85,.85 0 1 0 -1.7,0 M16.77,12 a.85,.85 0 1 0 1.7,0 a.85,.85 0 1 0 -1.7,0" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M10.34,11.33 L15.76,7.53 A0.4,0.4 0 0 1 16.32,8.09 L12.58,13.55 A1.58,1.58 0 1 1 10.34,11.33 Z" />
+</vector>

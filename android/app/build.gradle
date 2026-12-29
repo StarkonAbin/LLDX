@@ -1,0 +1,17 @@
+plugins { id "com.android.application" }
+android {
+    namespace "app.cabledisplay"
+    compileSdk 34
+    buildToolsVersion "34.0.0"
+    defaultConfig {
+        applicationId "app.cabledisplay"
+        minSdk 26
+        targetSdk 34
+        versionCode 19
+        versionName "0.5.2"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

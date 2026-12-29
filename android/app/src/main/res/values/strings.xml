@@ -1,0 +1,5 @@
+<resources>
+    <string name="waiting">Waiting for your Mac…\n\nConnect the USB cable and open LLDX on the Mac.</string>
+    <string name="display_preferences">Display Preferences</string>
+    <string name="performance">Performance</string>
+</resources>

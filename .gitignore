@@ -1,0 +1,15 @@
+# Built apps and old copies
+mac/build/
+mac/dist/
+mac/old/
+android/.gradle/
+android/build/
+android/app/build/
+
+# This Mac only
+android/local.properties
+mac/.android-hash
+mac/.version-hash
+mac/.version-last
+*.log
+.DS_Store
