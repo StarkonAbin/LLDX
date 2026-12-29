@@ -27,7 +27,11 @@ struct ReceiverApp {
         return nil
     }
 
-    func install(_ apk: String) -> (ok: Bool, out: String) { Adb.run(["-s", serial, "install", "-r", "--user", user, apk]) }
+    /// Closes the app first: a Lenovo tablet kept installs waiting for as long as it was showing the stream.
+    func install(_ apk: String) -> (ok: Bool, out: String) {
+        Adb.run(["-s", serial, "shell", "am", "force-stop", "--user", user, Self.package])
+        return Adb.run(["-s", serial, "install", "-r", "--user", user, apk])
+    }
 
     func open(token: String) -> (ok: Bool, out: String) {
         let r = Adb.run(["-s", serial, "shell", "am", "start", "--user", user, "-n", Self.package + "/.MainActivity", "--es", "token", token])

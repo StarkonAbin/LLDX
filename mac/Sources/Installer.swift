@@ -8,8 +8,8 @@ final class Installer: ObservableObject {
     @Published var chosen = ""
     @Published private(set) var busy = false
     @Published private(set) var message = ""
-    /// The device's serial number, once the app is on it.
-    var onInstalled: ((String) -> Void)?
+    /// The device's serial number, when the app is on it and can be opened, even if only the earlier version.
+    var onReady: ((String) -> Void)?
 
     private let apk: String
     private let work = DispatchQueue(label: "cabledisplay.install")
@@ -44,11 +44,11 @@ final class Installer: ObservableObject {
         busy = true
         message = "Installing on \(d.name)…"
         work.async { [self] in
-            let r = ReceiverApp(serial: d.id).install(apk)
+            let app = ReceiverApp(serial: d.id), r = app.install(apk), ready = r.ok || app.installed != nil
             DispatchQueue.main.async { [self] in
                 busy = false
                 message = r.ok ? "Installed on \(d.name)." : "Could not install: " + Self.reason(r.out)
-                if r.ok { onInstalled?(d.id) }
+                if ready { onReady?(d.id) }
             }
         }
     }

@@ -180,17 +180,17 @@ case "receiver": // Install state on a real device: receiver SERIAL [APK to inst
         let r = app.install(a[3]); check(r.ok, "installs for this profile \(r.ok ? "" : r.out)")
         check(app.installed != nil, "then counts as installed: \(app.installed ?? "no")")
     }
-case "installer": // What the Install App on Device button does: installer SERIAL APK
+case "installer": // What the Install App on Device button does: installer SERIAL APK [fails]
     let a = CommandLine.arguments, i = Installer(apk: a[3])
     var done = ""
-    i.onInstalled = { done = $0 }
+    i.onReady = { done = $0 }
     i.install(); check(!i.busy, "nothing happens without a device")
     i.attached([a[2]: "device", "locked": "unauthorized"])
     check(i.devices.map(\.id) == [a[2]] && i.chosen == a[2], "offers only devices that allow it")
     i.install(); check(i.busy, "shows that it is installing")
     let end = Date() + 30
     while i.busy && Date() < end { RunLoop.main.run(until: Date() + 0.1) }
-    check(done == a[2], i.message)
+    check(done == a[2] && i.message.hasPrefix(a.count > 4 ? "Could not" : "Installed"), i.message)
 case "aspect": // Plays the Mac's part with a real device: quit LLDX first, open it on the device, then run this
     let token = UserDefaults(suiteName: "app.cabledisplay.mac")?.string(forKey: "token") ?? ""
     let server = Server(), got = DispatchSemaphore(value: 0)

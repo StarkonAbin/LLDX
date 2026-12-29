@@ -36,7 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ n: Notification) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = NSImage(systemSymbolName: "laptopcomputer.and.iphone", accessibilityDescription: "LLDX")
-        installer.onInstalled = { [weak self] s in self?.installed(s) }
+        installer.onReady = { [weak self] s in self?.installed(s) }
         refreshMenu()
         guard Adb.path != nil else { return setStatus("adb is missing. Install Android platform-tools.") }
         if !CGPreflightScreenCaptureAccess() { CGRequestScreenCaptureAccess() }
@@ -106,7 +106,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Installed from the Android App tab: connect to it, unless another device is in use.
+    /// The Android App tab has finished installing: connect to it, unless another device is in use.
     private func installed(_ s: String) {
         declined.remove(s)
         guard serial == nil || serial == s else { return }
