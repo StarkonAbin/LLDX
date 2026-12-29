@@ -1,13 +1,15 @@
 import SwiftUI
 
-/// The About window, with one tab about LLDX and one for putting the app on a device.
+/// The About window: about LLDX, putting the app on a device, and updating LLDX.
 struct AboutWindow: View {
     @ObservedObject var installer: Installer
+    @ObservedObject var updater: Updater
 
     var body: some View {
         TabView {
             About().tabItem { Text("About") }
             AndroidApp(installer: installer).tabItem { Text("Android App") }
+            VersionTab(updater: updater).tabItem { Text("Version") }
         }
         .padding(16).frame(width: 360, height: 335)
     }
@@ -47,6 +49,25 @@ struct AndroidApp: View {
                 .disabled(installer.busy || installer.devices.isEmpty)
             Text(installer.hint).font(.callout).foregroundStyle(.secondary).lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+        .multilineTextAlignment(.center).padding(.horizontal, 20)
+    }
+}
+
+struct VersionTab: View {
+    @ObservedObject var updater: Updater
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 44)).foregroundStyle(.secondary)
+            Text("Version \(About.version)").foregroundStyle(.secondary)
+            Button("Check Latest Version") { updater.check() }.controlSize(.large).disabled(updater.busy)
+            if !updater.message.isEmpty { Text(updater.message).fixedSize(horizontal: false, vertical: true) }
+            if updater.busy { ProgressView().controlSize(.small) }
+            else if updater.canUpdate {
+                Button("Update") { updater.update() }.controlSize(.large).buttonStyle(.borderedProminent)
+                Text("LLDX will close and reopen by itself.").font(.callout).foregroundStyle(.secondary)
+            }
         }
         .multilineTextAlignment(.center).padding(.horizontal, 20)
     }

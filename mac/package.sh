@@ -12,7 +12,7 @@ F="$STAGE/files"; mkdir -p "$F/.background"
 mv build/LLDX.next "$F/LLDX.app"
 ln -s /Applications "$F/Applications"
 swift dmg/background.swift "$F/.background/window.tiff"
-sips -Z 192 -s format png ../assets/icon.jpg --out "$STAGE/icon.png" >/dev/null
+sips -Z 192 -s format png ../docs/images/icon.png --out "$STAGE/icon.png" >/dev/null
 python3 - "$STAGE/icon.png" ../docs/images/open-anyway.png "$F/How to open LLDX.html" <<'P'
 import base64, sys
 s = open("dmg/guide.html").read()

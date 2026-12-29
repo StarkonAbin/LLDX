@@ -2,6 +2,19 @@
 
 A.B.C: A is set by the owner, B is a new feature, C is a fix or revision. Before 0.3.0 the last number rose with every build.
 
+## 0.8.4
+Everything new since 0.7.0. Versions 0.8.0 to 0.8.3 were not published.
+
+**New**
+- **Update from inside LLDX:** the About window has a Version tab. "Check Latest Version" looks for a newer LLDX on GitHub, and "Update" installs it and reopens LLDX. A download is only used if it is signed by the same maker as the installed copy.
+- **New icon** for the Mac and Android apps, showing a tablet beside the Mac.
+
+**Improved**
+- The window for choosing how to use a device is now titled Display Preferences. The device name and checkbox are centred, each setting has an icon, and the menus are the same size.
+
+**Fixed**
+- Display Preferences and About LLDX open beside each other instead of on top of each other.
+
 ## 0.7.0
 - LLDX offers to download adb from Google when the Mac does not have it, so nobody needs Homebrew or Terminal. It checks Google's signature before using it.
 - The About tab has an "Official Github" button that opens LLDX's page.

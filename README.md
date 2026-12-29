@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/icon.jpg" width="140" alt="LLDX icon"></p>
+<p align="center"><img src="docs/images/icon.png" width="170" alt="LLDX icon"></p>
 
 <h1 align="center">LLDX</h1>
 <p align="center"><b>Low Latency Display Extension</b><br>Use your Android tablet or phone as a second screen for your Mac, over a USB cable.</p>
@@ -26,6 +26,7 @@ LLDX shows your Mac's picture only. It does not send sound, and touching the dev
 - **Live performance** in the menu bar menu while streaming.
 - **Installs and updates the Android app** over the cable, after asking you. You can also press **Install App on Device** in **About LLDX > Android App**. If the device has several profiles, such as Work, it goes to the one you are using.
 - **Sets up `adb` for you:** if your Mac doesn't have Google's tool for connecting to Android devices, LLDX offers to download it from Google. No Terminal needed.
+- **Updates itself when you ask:** press **Check Latest Version** in **About LLDX > Version**. If there is a newer version, **Update** installs it and reopens LLDX.
 - **Official Github** button in **About LLDX**, which opens this page.
 - **High refresh rate:** if the device's refresh rate limit is lower than the rate you chose, LLDX raises it while streaming and puts it back afterwards.
 
@@ -57,7 +58,7 @@ These are the settings LLDX has been used with, on an Apple M1 Mac. Other Androi
 
 **What LLDX does to protect you**
 
-- **Your screen stays between your Mac and your device.** The video goes through the cable, not over Wi-Fi or the internet. LLDX has no account, ads, analytics or server. It goes online only once, to download `adb` from Google if you agree, and it checks Google's signature before using it.
+- **Your screen stays between your Mac and your device.** The video goes through the cable, not over Wi-Fi or the internet. LLDX has no account, ads, analytics or server. It goes online only when you ask: to download `adb` from Google during setup, and to look for or install a new version from GitHub. It checks who signed each download before using it.
 - **Only accepts local connections.** The Mac app listens only on the Mac itself, and a connection must present a pairing token, so other programs can't simply connect and watch.
 - **Doesn't record.** Pictures are streamed, not saved.
 - **The code is all here,** so you can read it or build it yourself.

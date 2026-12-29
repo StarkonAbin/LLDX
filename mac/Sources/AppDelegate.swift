@@ -11,6 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var aboutWindow: NSWindow?
     private var setupWindow: NSWindow?
     private let setup = AdbSetup()
+    private let updater = Updater()
     private var serial: String?       // The device in use
     private var declined: Set<String> = []
     private var client: Client?
@@ -39,7 +40,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = NSImage(systemSymbolName: "laptopcomputer.and.iphone", accessibilityDescription: "LLDX")
         installer.onReady = { [weak self] s in self?.installed(s) }
+        updater.onInstalled = { Updater.reopen(Bundle.main.bundleURL) }
         refreshMenu()
+        if defaults.integer(forKey: "debug.autostart") == 2 { updater.check { [weak self] in self?.updater.update() } } // Tests both buttons' work
         guard Adb.path != nil else {
             setStatus("Setup is not finished")
             showSetup()
@@ -66,15 +69,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self.setStatus("Connect an Android device by USB")
                 self.begin()
             }
-            let w = NSWindow(contentViewController: NSHostingController(rootView: SetupView(setup: setup)))
-            w.title = "Set Up LLDX"
-            w.styleMask = [.titled, .closable]
-            w.isReleasedWhenClosed = false
-            w.center()
-            setupWindow = w
+            setupWindow = Placement.window("Set Up LLDX", SetupView(setup: setup))
         }
-        NSApp.activate(ignoringOtherApps: true)
-        setupWindow?.makeKeyAndOrderFront(nil)
+        if let setupWindow { Placement.show(setupWindow, beside: [window, aboutWindow]) }
     }
 
     func applicationWillTerminate(_ n: Notification) {
@@ -193,15 +190,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let d = defaults.data(forKey: "choice." + h.model), let saved = try? JSONDecoder().decode(Choice.self, from: d),
            saved.valid(for: h) { start = saved }
         window?.close()
-        let w = NSWindow(contentViewController: NSHostingController(rootView: Chooser(model: ChooserModel(start, h)) { [weak self] in self?.chose($0, $1) }))
-        w.title = "LLDX"
-        w.styleMask = [.titled, .closable]
-        w.isReleasedWhenClosed = false
+        let w = Placement.window("Display Preferences", Chooser(model: ChooserModel(start, h)) { [weak self] in self?.chose($0, $1) })
         w.level = .floating
-        w.center()
         window = w
-        NSApp.activate(ignoringOtherApps: true)
-        w.makeKeyAndOrderFront(nil)
+        Placement.show(w, beside: [aboutWindow, setupWindow])
     }
 
     private func chose(_ c: Choice, _ device: Hello) {
@@ -354,14 +346,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func about() {
         if aboutWindow == nil {
-            let w = NSWindow(contentViewController: NSHostingController(rootView: AboutWindow(installer: installer)))
-            w.title = "About LLDX"
-            w.styleMask = [.titled, .closable]
-            w.isReleasedWhenClosed = false
-            w.center()
-            aboutWindow = w
+            aboutWindow = Placement.window("About LLDX", AboutWindow(installer: installer, updater: updater))
         }
-        NSApp.activate(ignoringOtherApps: true)
-        aboutWindow?.makeKeyAndOrderFront(nil)
+        if let aboutWindow { Placement.show(aboutWindow, beside: [window, setupWindow]) }
     }
 }

@@ -191,6 +191,55 @@ case "adbsetup": // Downloads adb into a folder: adbsetup FOLDER [URL to use ins
     let adb = folder.appendingPathComponent("platform-tools/adb")
     if bad { check(!ready && !s.busy && !FileManager.default.fileExists(atPath: adb.path), "refused: " + s.message) }
     else { check(ready && AdbSetup.isFromGoogle(adb), "installed and signed by Google; progress steps \(seen.sorted())") }
+case "updater": // The Version tab's buttons on a copy of the app: updater APP VERSION [URL|-] [text the last message must contain]
+    let a = CommandLine.arguments, app = URL(fileURLWithPath: a[2])
+    let u = Updater(app: app, version: a[3], source: a.count > 4 && a[4] != "-" ? URL(string: a[4])! : Updater.latest)
+    func number() -> String { NSDictionary(contentsOf: app.appendingPathComponent("Contents/Info.plist"))?["CFBundleShortVersionString"] as? String ?? "missing" }
+    func wait() { let end = Date() + 60; while u.busy && Date() < end { RunLoop.main.run(until: Date() + 0.05) } }
+    let before = number(); var installed = false
+    u.onInstalled = { installed = true }
+    u.check(); wait(); print("  " + u.message)
+    if u.canUpdate { u.update(); wait(); print("  " + u.message) }
+    if a.count > 5 { check(!installed && number() == before && u.message.contains(a[5]), "left alone: \(a[5])") }
+    else { check(installed && number() != before, "updated \(before) to \(number())") }
+case "windows": // Opens Display Preferences and About in both orders; they must never overlap
+    let h = Hello(token: "", model: "Test", w: 2560, h: 1600, rates: [60, 120, 165], hevc: true, decodeFps: 486, aspect: "Native", panelW: 2560, panelH: 1600)
+    func make(_ v: AnyView, _ level: NSWindow.Level) -> NSWindow {
+        let w = Placement.window("Test", v); w.level = level; return w
+    }
+    _ = NSApplication.shared
+    let area = NSScreen.main!.visibleFrame
+    let prefs = { make(AnyView(Chooser(model: ChooserModel(.standard(for: h), h)) { _, _ in }), .floating) }
+    let info = { make(AnyView(AboutWindow(installer: Installer(apk: ""), updater: Updater())), .normal) }
+    for (name, first, second) in [("Display Preferences, then About", prefs(), info()), ("About, then Display Preferences", info(), prefs())] {
+        Placement.show(first, beside: [second]); let start = first.frame
+        Placement.show(second, beside: [first]); RunLoop.main.run(until: Date() + 0.4)
+        check(!first.frame.intersects(second.frame) && area.contains(second.frame) && first.frame == start, "\(name): \(first.frame) \(second.frame)")
+        let there = second.frame; second.orderOut(nil); Placement.show(second, beside: [first])
+        check(second.frame == there, "reopening it leaves it in place")
+        first.close(); second.close()
+    }
+    let f = NSRect(x: 0, y: 0, width: 360, height: 360), screen = NSRect(x: 0, y: 0, width: 1280, height: 720)
+    for (x, y) in [(0, 0), (920, 0), (0, 360), (920, 360), (460, 180)] {
+        let o = NSRect(x: x, y: y, width: 360, height: 360), r = NSRect(origin: Placement.origin(for: o, avoiding: [o], in: screen), size: f.size)
+        check(!r.intersects(o) && screen.contains(r), "first window at \(x),\(y): second at \(r.origin)")
+    }
+case "menus": // Uses the menus in Display Preferences as a click would
+    let h = Hello(token: "", model: "Test", w: 2560, h: 1600, rates: [60, 120, 165], hevc: true, decodeFps: 486, aspect: "Native", panelW: 2560, panelH: 1600)
+    let m = ChooserModel(.standard(for: h), h)
+    _ = NSApplication.shared
+    let w = Placement.window("Test", Chooser(model: m) { _, _ in }); w.setFrameOrigin(NSPoint(x: -5000, y: -5000)); w.orderBack(nil)
+    func spin() { RunLoop.main.run(until: Date() + 0.3) }
+    func all(_ v: NSView) -> [NSPopUpButton] { (v as? NSPopUpButton).map { [$0] } ?? v.subviews.flatMap(all) }
+    func menu(_ n: String) -> NSPopUpButton { all(w.contentView!).first { $0.accessibilityLabel() == n }! }
+    func pick(_ n: String, _ i: Int) { let b = menu(n); b.selectItem(at: i); b.sendAction(b.action, to: b.target); spin() }
+    spin()
+    check(all(w.contentView!).count == 3 && Set(all(w.contentView!).map(\.frame.width)).count == 1, "three menus, all \(menu("Resolution").frame.width) wide")
+    pick("Refresh rate", menu("Refresh rate").numberOfItems - 1); check(m.choice.fps == 165, "refresh rate \(m.choice.fps)")
+    pick("Resolution", 1); check(m.choice.size == Modes.sizes(for: h)[1], "resolution \(m.choice.size)")
+    check(menu("Refresh rate").titleOfSelectedItem!.hasPrefix("\(m.choice.fps) Hz"), "refresh rate menu follows: \(menu("Refresh rate").titleOfSelectedItem!)")
+    pick("Aspect ratio", m.aspects.firstIndex(of: "16:9")!); check(m.aspect == "16:9" && m.device.w * 9 == m.device.h * 16, "aspect ratio \(m.aspect), \(m.device.w) × \(m.device.h)")
+    check(menu("Resolution").itemTitles.count == Modes.sizes(for: m.device).count && menu("Resolution").titleOfSelectedItem!.hasPrefix("\(m.choice.size.w) "), "resolution menu follows: \(menu("Resolution").titleOfSelectedItem!)")
 case "installer": // What the Install App on Device button does: installer SERIAL APK [fails]
     let a = CommandLine.arguments, i = Installer(apk: a[3])
     var done = ""
@@ -252,12 +301,14 @@ case "display": // One display per process, as in the app: display 2560 1600 60 
         exit(failed ? 1 : 0)
     }
     NSApplication.shared.run() // macOS only refreshes the display list inside a real event loop.
-case "window": // Renders a window to a PNG: window chooser|about|android|setup out.png
+case "window": // Renders a window to a PNG: window chooser|about|android|setup|version|version-new out.png
     let h = Hello(token: "", model: "LENOVO Legion Tab", w: 2560, h: 1600, rates: [60, 120, 165], hevc: true, decodeFps: 486, aspect: "Native", panelW: 2560, panelH: 1600)
     let demo = Installer(apk: "")
     if CommandLine.arguments.count > 4 { demo.attached(Dictionary(uniqueKeysWithValues: CommandLine.arguments[4...].map { ($0, "device") })) }
     NSApplication.shared.applicationIconImage = NSImage(contentsOfFile: "../assets/AppIcon.icns")
-    let view = CommandLine.arguments[2] == "setup" ? AnyView(SetupView(setup: AdbSetup())) : CommandLine.arguments[2] == "about" ? AnyView(AboutWindow(installer: Installer(apk: "")))
+    let versions = Updater(version: CommandLine.arguments[2] == "version-new" ? "0.0.1" : "999.0.0")
+    if CommandLine.arguments[2].hasPrefix("version") { versions.check(); while versions.busy { RunLoop.main.run(until: Date() + 0.05) } }
+    let view = CommandLine.arguments[2].hasPrefix("version") ? AnyView(VersionTab(updater: versions).frame(width: 328, height: 275)) : CommandLine.arguments[2] == "setup" ? AnyView(SetupView(setup: AdbSetup())) : CommandLine.arguments[2] == "about" ? AnyView(AboutWindow(installer: Installer(apk: ""), updater: Updater()))
         : CommandLine.arguments[2] == "android" ? AnyView(AndroidApp(installer: demo).frame(width: 328, height: 250)) : AnyView(Chooser(model: ChooserModel(.standard(for: h), h)) { _, _ in })
     if CommandLine.arguments[2] == "rates" { print(Modes.rates(for: Size(w: 2560, h: 1600), device: h)) }
     let win = NSWindow(contentViewController: NSHostingController(rootView: view))

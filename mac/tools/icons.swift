@@ -33,10 +33,18 @@ for base in [16, 32, 128, 256, 512] { for k in [1, 2] {
         art.draw(in: box, from: crop, operation: .sourceOver, fraction: 1)
     }
 } }
-// Android: adaptive icon layer, shrunk so that round launcher icons do not cut the art off.
+// For the README and the download's guide: the Mac icon, with its round corners.
+try? fm.removeItem(atPath: "../docs/images/icon.png")
+try! fm.copyItem(atPath: "\(set)/icon_256x256@2x.png", toPath: "../docs/images/icon.png")
+// Android: adaptive icon layer, shrunk so that round launcher icons do not cut the art off. Its background gradient
+// carries on to the edges, which launchers show when they move the icon.
 let dir = "../android/app/src/main/res/mipmap-xxxhdpi"
 try! fm.createDirectory(atPath: dir, withIntermediateDirectories: true)
 png(432, "\(dir)/ic_launcher_art.png") { s in
-    NSColor.white.setFill(); NSRect(x: 0, y: 0, width: s, height: s).fill()
-    art.draw(in: NSRect(x: 0, y: 0, width: s, height: s).insetBy(dx: s * 0.11, dy: s * 0.11), from: .zero, operation: .sourceOver, fraction: 1)
+    let inner = NSRect(x: 0, y: 0, width: s, height: s).insetBy(dx: s * 0.11, dy: s * 0.11)
+    func stretch(_ y: CGFloat, _ height: CGFloat, from r: NSRect) { art.draw(in: NSRect(x: 0, y: y, width: s, height: height), from: r, operation: .copy, fraction: 1) }
+    stretch(0, inner.minY + 1, from: NSRect(x: 8, y: 8, width: 8, height: 8))
+    stretch(inner.maxY - 1, s - inner.maxY + 1, from: NSRect(x: 8, y: px - 16, width: 8, height: 8))
+    stretch(inner.minY, inner.height, from: NSRect(x: 8, y: 0, width: 8, height: px))
+    art.draw(in: inner, from: .zero, operation: .sourceOver, fraction: 1)
 }

@@ -47,39 +47,71 @@ struct Chooser: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(spacing: 2) {
                 Text(device.model).font(.title3.bold())
                 Text("\(String(device.w)) × \(String(device.h)), up to \(device.rates.max() ?? 60) Hz").foregroundStyle(.secondary)
-            }
-            Form {
+            }.multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.bottom, 10)
+            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
                 if model.canPickAspect {
-                    Picker("Aspect ratio", selection: $model.aspect) {
-                        ForEach(model.aspects, id: \.self) { Text($0 == "Custom" ? "Custom (set on device)" : $0).tag($0) }
-                    }
+                    row("Aspect ratio", "aspectratio", model.aspects, $model.aspect) { $0 == "Custom" ? "Custom (set on device)" : $0 }
                 }
-                Picker("Resolution", selection: $model.choice.size) {
-                    ForEach(Modes.sizes(for: device), id: \.self) { s in
-                        Text("\(String(s.w)) × \(String(s.h))" + (s.w == device.w & ~1 && s.h == device.h & ~1 ? (device.aspect ?? "Native" == "Native" ? " (native)" : " (full)") : "")).tag(s)
-                    }
+                row("Resolution", "arrow.up.left.and.arrow.down.right", Modes.sizes(for: device), $model.choice.size) { s in
+                    "\(String(s.w)) × \(String(s.h))" + (s.w == device.w & ~1 && s.h == device.h & ~1 ? (device.aspect ?? "Native" == "Native" ? " (native)" : " (full)") : "")
                 }
-                Picker("Refresh rate", selection: $model.choice.fps) {
-                    ForEach(Modes.rates(for: model.choice.size, device: device), id: \.self) { r in
-                        Text("\(r) Hz" + (Modes.mayStutter(model.choice.size, fps: r) ? " (may stutter)" : "")).tag(r)
-                    }
+                row("Refresh rate", "speedometer", Modes.rates(for: model.choice.size, device: device), $model.choice.fps) { r in
+                    "\(r) Hz" + (Modes.mayStutter(model.choice.size, fps: r) ? " (may stutter)" : "")
                 }
-                Toggle("Larger text when extending (Retina)", isOn: $model.choice.retina)
             }
             .onChange(of: model.choice.size) { s in
                 let r = Modes.rates(for: s, device: device)
                 if !r.contains(model.choice.fps) { model.choice.fps = r.last { !Modes.mayStutter(s, fps: $0) } ?? 60 }
             }
+            Toggle("Larger text when extending (Retina)", isOn: $model.choice.retina).frame(maxWidth: .infinity)
             HStack {
                 Button { pick(.mirror) } label: { Label("Mirror", systemImage: "rectangle.on.rectangle").frame(maxWidth: .infinity) }
                 Button { pick(.extend) } label: { Label("Extend", systemImage: "rectangle.split.2x1").frame(maxWidth: .infinity) }
                     .keyboardShortcut(.defaultAction)
             }.controlSize(.large)
         }
-        .padding(20).frame(width: 360)
+        .padding(20).frame(width: 390)
+    }
+    private func row<T: Hashable>(_ name: String, _ symbol: String, _ values: [T], _ value: Binding<T>, title: (T) -> String) -> some View {
+        GridRow {
+            HStack(spacing: 8) {
+                Image(systemName: symbol).foregroundStyle(.secondary).frame(width: 20)
+                Text(name).fixedSize()
+            }.accessibilityHidden(true)
+            PopUp(name: name, titles: values.map(title), index: Binding(get: { values.firstIndex(of: value.wrappedValue) ?? -1 },
+                                                                        set: { if values.indices.contains($0) { value.wrappedValue = values[$0] } }))
+                .frame(maxWidth: .infinity)
+        }
     }
     private func pick(_ k: Kind) { model.choice.kind = k; go(model.choice, model.device) }
+}
+
+/// A menu as wide as the space it is given. SwiftUI's own Picker is only as wide as its text.
+struct PopUp: NSViewRepresentable {
+    let name: String, titles: [String]
+    @Binding var index: Int
+
+    final class Target: NSObject {
+        var picked: (Int) -> Void = { _ in }
+        @objc func changed(_ b: NSPopUpButton) { picked(b.indexOfSelectedItem) }
+    }
+    func makeCoordinator() -> Target { Target() }
+
+    func makeNSView(context: Context) -> NSPopUpButton {
+        let b = NSPopUpButton(frame: .zero, pullsDown: false)
+        b.target = context.coordinator
+        b.action = #selector(Target.changed(_:))
+        b.setAccessibilityLabel(name)
+        b.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        b.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return b
+    }
+    func updateNSView(_ b: NSPopUpButton, context: Context) {
+        context.coordinator.picked = { index = $0 }
+        if b.itemTitles != titles { b.removeAllItems(); b.addItems(withTitles: titles) }
+        if b.indexOfSelectedItem != index { b.selectItem(at: index) }
+    }
 }
