@@ -78,6 +78,9 @@ You need an Apple silicon Mac with macOS 13 or later, an Android 8.0 or later ta
 1. Install `adb`, Google's tool for connecting to Android devices. With [Homebrew](https://brew.sh): `brew install android-platform-tools`
 2. Open the downloaded file and drag **LLDX** to **Applications**.
 3. Open LLDX. macOS will block it the first time, because LLDX is not registered with Apple. If you are happy to trust it, go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
+
+   <img src="docs/images/open-anyway.png" width="480" alt="Privacy &amp; Security settings: LLDX was blocked to protect your Mac, with an Open Anyway button">
+
 4. Allow LLDX under **Privacy & Security > Screen Recording**, then reopen it. It appears in the menu bar.
 
 **On the Android device**
