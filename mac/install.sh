@@ -14,5 +14,5 @@ if [[ -d $NEXT ]]; then
   rm -rf "$APP"
   mv "$NEXT" "$APP"
 fi
-open "$APP"
+open "$APP" 2>/dev/null || { sleep 2; open "$APP"; } # macOS can refuse for a moment after the swap
 echo "Opened LLDX $(plutil -extract CFBundleShortVersionString raw "$APP/Contents/Info.plist")"

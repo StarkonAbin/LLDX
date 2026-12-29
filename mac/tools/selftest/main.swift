@@ -180,6 +180,17 @@ case "receiver": // Install state on a real device: receiver SERIAL [APK to inst
         let r = app.install(a[3]); check(r.ok, "installs for this profile \(r.ok ? "" : r.out)")
         check(app.installed != nil, "then counts as installed: \(app.installed ?? "no")")
     }
+case "adbsetup": // Downloads adb into a folder: adbsetup FOLDER [URL to use instead, which must be refused]
+    let a = CommandLine.arguments, folder = URL(fileURLWithPath: a[2]), bad = a.count > 3
+    let s = bad ? AdbSetup(source: URL(string: a[3])!, folder: folder) : AdbSetup(folder: folder)
+    var ready = false, seen = Set<Int>()
+    s.onReady = { ready = true }
+    s.start(); check(s.busy, "starts")
+    let end = Date() + 90
+    while s.busy && Date() < end { RunLoop.main.run(until: Date() + 0.05); if let p = s.progress { seen.insert(Int(p * 10)) } }
+    let adb = folder.appendingPathComponent("platform-tools/adb")
+    if bad { check(!ready && !s.busy && !FileManager.default.fileExists(atPath: adb.path), "refused: " + s.message) }
+    else { check(ready && AdbSetup.isFromGoogle(adb), "installed and signed by Google; progress steps \(seen.sorted())") }
 case "installer": // What the Install App on Device button does: installer SERIAL APK [fails]
     let a = CommandLine.arguments, i = Installer(apk: a[3])
     var done = ""
@@ -241,12 +252,12 @@ case "display": // One display per process, as in the app: display 2560 1600 60 
         exit(failed ? 1 : 0)
     }
     NSApplication.shared.run() // macOS only refreshes the display list inside a real event loop.
-case "window": // Renders a window to a PNG: window chooser|about|android out.png
+case "window": // Renders a window to a PNG: window chooser|about|android|setup out.png
     let h = Hello(token: "", model: "LENOVO Legion Tab", w: 2560, h: 1600, rates: [60, 120, 165], hevc: true, decodeFps: 486, aspect: "Native", panelW: 2560, panelH: 1600)
     let demo = Installer(apk: "")
     if CommandLine.arguments.count > 4 { demo.attached(Dictionary(uniqueKeysWithValues: CommandLine.arguments[4...].map { ($0, "device") })) }
     NSApplication.shared.applicationIconImage = NSImage(contentsOfFile: "../assets/AppIcon.icns")
-    let view = CommandLine.arguments[2] == "about" ? AnyView(AboutWindow(installer: Installer(apk: "")))
+    let view = CommandLine.arguments[2] == "setup" ? AnyView(SetupView(setup: AdbSetup())) : CommandLine.arguments[2] == "about" ? AnyView(AboutWindow(installer: Installer(apk: "")))
         : CommandLine.arguments[2] == "android" ? AnyView(AndroidApp(installer: demo).frame(width: 328, height: 250)) : AnyView(Chooser(model: ChooserModel(.standard(for: h), h)) { _, _ in })
     if CommandLine.arguments[2] == "rates" { print(Modes.rates(for: Size(w: 2560, h: 1600), device: h)) }
     let win = NSWindow(contentViewController: NSHostingController(rootView: view))

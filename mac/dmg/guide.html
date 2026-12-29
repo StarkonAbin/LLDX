@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to open LLDX</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f3f4f7; --card: #fff; --text: #1c1d21; --soft: #60646e; --line: #e1e3e9; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17181b; --card: #222327; --text: #f1f2f4; --soft: #a3a7b1; --line: #35373d; } }
+  body { margin: 0; padding: 40px 20px; background: var(--bg); color: var(--text); font: 17px/1.5 -apple-system, sans-serif; }
+  main { max-width: 580px; margin: auto; padding: 36px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
+  .icon { width: 76px; border-radius: 17px; display: block; margin: 0 auto 14px; }
+  h1 { margin: 0 0 8px; text-align: center; font-size: 27px; line-height: 1.25; }
+  .intro { margin: 0 0 26px; text-align: center; color: var(--soft); }
+  ol { margin: 0; padding-left: 26px; }
+  li { margin-bottom: 14px; padding-left: 6px; }
+  li::marker { font-weight: 700; color: #2660f5; }
+  .shot { width: 100%; margin-top: 12px; border-radius: 12px; display: block; }
+  .go { display: block; width: max-content; margin: 14px 0 4px; padding: 11px 26px; border-radius: 12px; background: #2660f5; color: #fff; font-weight: 600; text-decoration: none; }
+  .go:hover { background: #1d4fd6; }
+  .go:focus-visible { outline: 3px solid #ff6a13; outline-offset: 3px; }
+  .note { margin: 24px 0 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; }
+</style>
+<main>
+  <img class="icon" src="{{ICON}}" alt="">
+  <h1>macOS blocked LLDX?</h1>
+  <p class="intro">That is expected the first time, because LLDX is not registered with Apple. If you are happy to trust it, here is how to open it.</p>
+  <ol>
+    <li>Drag <b>LLDX</b> to <b>Applications</b> and open it from there once. When macOS says it was not opened, click <b>Done</b>.</li>
+    <li>Go to <b>Privacy &amp; Security</b> in System Settings.
+      <a class="go" href="x-apple.systempreferences:com.apple.preference.security?Security">Take Me There</a>
+      Your browser may ask whether it can open System Settings.</li>
+    <li>Scroll down to <b>Security</b> and click <b>Open Anyway</b> next to LLDX.
+      <img class="shot" src="{{SHOT}}" alt="Security settings: LLDX was blocked to protect your Mac, with an Open Anyway button"></li>
+    <li>Confirm with your password or Touch ID. macOS will not ask about this copy again.</li>
+  </ol>
+  <p class="note">Only do this for apps you trust. LLDX&rsquo;s code is public at <a href="https://github.com/StarkonAbin/LLDX">github.com/StarkonAbin/LLDX</a>. No LLDX under Security? Try opening LLDX again first, then come back.</p>
+</main>
+</html>

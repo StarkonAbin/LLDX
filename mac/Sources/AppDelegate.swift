@@ -9,6 +9,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var item: NSStatusItem!
     private var window: NSWindow?
     private var aboutWindow: NSWindow?
+    private var setupWindow: NSWindow?
+    private let setup = AdbSetup()
     private var serial: String?       // The device in use
     private var declined: Set<String> = []
     private var client: Client?
@@ -38,11 +40,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         item.button?.image = NSImage(systemSymbolName: "laptopcomputer.and.iphone", accessibilityDescription: "LLDX")
         installer.onReady = { [weak self] s in self?.installed(s) }
         refreshMenu()
-        guard Adb.path != nil else { return setStatus("adb is missing. Install Android platform-tools.") }
+        guard Adb.path != nil else {
+            setStatus("Setup is not finished")
+            showSetup()
+            if defaults.integer(forKey: "debug.autostart") == 1 { setup.start() } // Tests the button's work
+            return
+        }
+        begin()
+    }
+
+    /// adb is here: ask for permission to show the screen, and look for devices.
+    private func begin() {
         if !CGPreflightScreenCaptureAccess() { CGRequestScreenCaptureAccess() }
         server.start(token: token, onHello: { [weak self] c in self?.main { self?.connected(c) } },
                      onError: { [weak self] e in self?.main { self?.setStatus("Could not start: \(e.localizedDescription)") } })
         watcher.start { [weak self] d in self?.main { self?.devices(d) } }
+    }
+
+    @objc private func showSetup() {
+        if setupWindow == nil {
+            setup.onReady = { [weak self] in
+                guard let self, Adb.path != nil else { return }
+                self.setupWindow?.close()
+                self.setupWindow = nil
+                self.setStatus("Connect an Android device by USB")
+                self.begin()
+            }
+            let w = NSWindow(contentViewController: NSHostingController(rootView: SetupView(setup: setup)))
+            w.title = "Set Up LLDX"
+            w.styleMask = [.titled, .closable]
+            w.isReleasedWhenClosed = false
+            w.center()
+            setupWindow = w
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        setupWindow?.makeKeyAndOrderFront(nil)
     }
 
     func applicationWillTerminate(_ n: Notification) {
@@ -289,6 +321,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             e.append(Entry(title: "The device is holding its screen at \(panelRate) Hz", symbol: "exclamationmark.triangle"))
         }
         e.append(nil)
+        if Adb.path == nil { e.append(Entry(title: "Finish Setup…", symbol: "arrow.down.circle", action: #selector(showSetup), target: self)) }
         if client != nil { e.append(Entry(title: "Display Preferences", symbol: "aspectratio", action: #selector(ask), target: self)) }
         if streamer != nil { e.append(Entry(title: "Stop", symbol: "stop.circle", action: #selector(endSession), target: self)) }
         if e.last.flatMap({ $0 }) != nil { e.append(nil) }

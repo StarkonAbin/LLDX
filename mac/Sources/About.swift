@@ -9,13 +9,14 @@ struct AboutWindow: View {
             About().tabItem { Text("About") }
             AndroidApp(installer: installer).tabItem { Text("Android App") }
         }
-        .padding(16).frame(width: 360, height: 310)
+        .padding(16).frame(width: 360, height: 335)
     }
 }
 
 struct About: View {
     /// Set by build.sh from the VERSION file.
     static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "development"
+    static let page = URL(string: "https://github.com/StarkonAbin/LLDX")!
 
     var body: some View {
         VStack(spacing: 8) {
@@ -24,6 +25,7 @@ struct About: View {
             Text("Low Latency Display Extension")
             Text("Version \(About.version)").foregroundStyle(.secondary).textSelection(.enabled)
             Text("Vibecoded by Starkon").padding(.top, 8)
+            Button("Official Github") { NSWorkspace.shared.open(About.page) }
         }
     }
 }

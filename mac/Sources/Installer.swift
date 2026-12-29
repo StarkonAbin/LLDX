@@ -18,7 +18,7 @@ final class Installer: ObservableObject {
 
     var hint: String {
         if !message.isEmpty { return message }
-        if Adb.path == nil { return "adb is missing. Install Android platform-tools." }
+        if Adb.path == nil { return "Finish setting up LLDX first, from its menu." }
         if devices.isEmpty { return "Connect your device by USB, with USB debugging on." }
         return devices.count == 1 ? "Connected: \(devices[0].name)" : ""
     }

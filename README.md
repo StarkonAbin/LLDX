@@ -25,6 +25,8 @@ LLDX shows your Mac's picture only. It does not send sound, and touching the dev
   - **Larger text (Retina):** sharper, larger text when extending.
 - **Live performance** in the menu bar menu while streaming.
 - **Installs and updates the Android app** over the cable, after asking you. You can also press **Install App on Device** in **About LLDX > Android App**. If the device has several profiles, such as Work, it goes to the one you are using.
+- **Sets up `adb` for you:** if your Mac doesn't have Google's tool for connecting to Android devices, LLDX offers to download it from Google. No Terminal needed.
+- **Official Github** button in **About LLDX**, which opens this page.
 - **High refresh rate:** if the device's refresh rate limit is lower than the rate you chose, LLDX raises it while streaming and puts it back afterwards.
 
 ### On the Android device
@@ -55,7 +57,7 @@ These are the settings LLDX has been used with, on an Apple M1 Mac. Other Androi
 
 **What LLDX does to protect you**
 
-- **Your screen stays between your Mac and your device.** The video goes through the cable, not over Wi-Fi or the internet. LLDX has no account, ads, analytics or server.
+- **Your screen stays between your Mac and your device.** The video goes through the cable, not over Wi-Fi or the internet. LLDX has no account, ads, analytics or server. It goes online only once, to download `adb` from Google if you agree, and it checks Google's signature before using it.
 - **Only accepts local connections.** The Mac app listens only on the Mac itself, and a connection must present a pairing token, so other programs can't simply connect and watch.
 - **Doesn't record.** Pictures are streamed, not saved.
 - **The code is all here,** so you can read it or build it yourself.
@@ -72,16 +74,16 @@ These are the settings LLDX has been used with, on an Apple M1 Mac. Other Androi
 
 **[Download LLDX for Mac](https://github.com/StarkonAbin/LLDX/releases/latest)** (the Android app is included)
 
-You need an Apple silicon Mac with macOS 13 or later, an Android 8.0 or later tablet or phone, and a USB cable that carries data.
+You need an Apple silicon Mac with macOS 13 or later, an Android 8.0 or later tablet or phone, and a USB cable that carries data. The first setup may need an internet connection, to download `adb`.
 
 **On the Mac**
 
-1. Install `adb`, Google's tool for connecting to Android devices. With [Homebrew](https://brew.sh): `brew install android-platform-tools`
-2. Open the downloaded file and drag **LLDX** to **Applications**.
-3. Open LLDX. macOS will block it the first time, because LLDX is not registered with Apple. If you are happy to trust it, go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
+1. Open the downloaded file and drag **LLDX** to **Applications**.
+2. Open LLDX. macOS will block it the first time, because LLDX is not registered with Apple. If you are happy to trust it, go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. The download window also has a guide, **How to open LLDX**, with a button that takes you to the right setting.
 
    <img src="docs/images/open-anyway.png" width="480" alt="Privacy &amp; Security settings: LLDX was blocked to protect your Mac, with an Open Anyway button">
 
+3. If LLDX offers to set up `adb`, Google's tool for connecting to Android devices, click **Agree and Set Up**. It downloads about 17 MB from Google. This only appears if your Mac doesn't have `adb` yet.
 4. Allow LLDX under **Privacy & Security > Screen Recording**, then reopen it. It appears in the menu bar.
 
 **On the Android device**

@@ -2,11 +2,16 @@ import Foundation
 
 /// Thin wrapper around Google's adb tool, which carries our connection over the USB cable.
 enum Adb {
-    static let path: String? = [
-        Bundle.main.resourceURL?.appendingPathComponent("adb").path,
-        "/opt/homebrew/bin/adb", "/usr/local/bin/adb",
-        NSHomeDirectory() + "/Library/Android/sdk/platform-tools/adb",
-    ].compactMap { $0 }.first { FileManager.default.isExecutableFile(atPath: $0) }
+    /// Found again until it exists, because LLDX can download it while running.
+    static var path: String? {
+        if let found { return found }
+        var places = ["/opt/homebrew/bin/adb", "/usr/local/bin/adb", NSHomeDirectory() + "/Library/Android/sdk/platform-tools/adb"]
+        if UserDefaults.standard.bool(forKey: "debug.ownadb") { places = [] } // For testing the setup on a Mac that has adb
+        places.append(AdbSetup.folder.appendingPathComponent("platform-tools/adb").path)
+        found = places.first { FileManager.default.isExecutableFile(atPath: $0) }
+        return found
+    }
+    private static var found: String?
 
     @discardableResult
     static func run(_ args: [String]) -> (ok: Bool, out: String) {
