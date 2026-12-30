@@ -1,74 +1,62 @@
 import SwiftUI
 
-/// The About window: about LLDX, putting the app on a device, and updating LLDX.
-struct AboutWindow: View {
-    @ObservedObject var installer: Installer
-    @ObservedObject var updater: Updater
-
-    var body: some View {
-        TabView {
-            About().tabItem { Text("About") }
-            AndroidApp(installer: installer).tabItem { Text("Android App") }
-            VersionTab(updater: updater).tabItem { Text("Version") }
-        }
-        .padding(16).frame(width: 360, height: 335)
-    }
-}
-
-struct About: View {
+enum About {
     /// Set by build.sh from the VERSION file.
     static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "development"
     static let page = URL(string: "https://github.com/StarkonAbin/LLDX")!
+}
 
+struct AboutPage: View {
     var body: some View {
-        VStack(spacing: 8) {
-            Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 96, height: 96)
-            Text("LLDX").font(.title.bold())
-            Text("Low Latency Display Extension")
-            Text("Version \(About.version)").foregroundStyle(.secondary).textSelection(.enabled)
-            Text("Vibecoded by Starkon").padding(.top, 8)
-            Button("Official Github") { NSWorkspace.shared.open(About.page) }
+        Section {
+            VStack(spacing: 8) {
+                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 112, height: 112)
+                Text("LLDX").font(.title.bold())
+                Text("Low Latency Display Extension")
+                Text("Version \(About.version)").foregroundStyle(.secondary).textSelection(.enabled)
+                Text("Vibecoded by Starkon").padding(.top, 8)
+                Button("Official Github") { NSWorkspace.shared.open(About.page) }.controlSize(.large)
+            }.frame(maxWidth: .infinity).padding(.vertical, 14)
         }
     }
 }
 
-struct AndroidApp: View {
+struct AndroidPage: View {
     @ObservedObject var installer: Installer
-
     var body: some View {
-        VStack(spacing: 14) {
-            Image(systemName: "apps.iphone.badge.plus").font(.system(size: 44)).foregroundStyle(.secondary)
-            Text("App not installed on your Android?\nPress to push an install to your device.")
+        Header(page: .android, text: "App not installed on your Android?\nPress to push an install to your device.")
+        Section {
             if installer.devices.count > 1 {
-                Picker("Device", selection: $installer.chosen) {
-                    ForEach(installer.devices) { Text($0.name).tag($0.id) }
-                }.disabled(installer.busy).frame(width: 260)
+                MenuRow("Device", "ipad.landscape", installer.devices.map(\.id), $installer.chosen) { id in installer.devices.first { $0.id == id }?.name ?? id }
+                    .disabled(installer.busy)
             }
-            Button("Install App on Device") { installer.install() }
-                .controlSize(.large).buttonStyle(.borderedProminent)
-                .disabled(installer.busy || installer.devices.isEmpty)
-            Text(installer.hint).font(.callout).foregroundStyle(.secondary).lineLimit(3)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 10) {
+                Button("Install App on Device") { installer.install() }
+                    .controlSize(.large).buttonStyle(.borderedProminent)
+                    .disabled(installer.busy || installer.devices.isEmpty)
+                if installer.busy { ProgressView().controlSize(.small) }
+                if !installer.hint.isEmpty {
+                    Text(installer.hint).foregroundStyle(.secondary).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                }
+            }.frame(maxWidth: .infinity).padding(.vertical, 6)
         }
-        .multilineTextAlignment(.center).padding(.horizontal, 20)
     }
 }
 
-struct VersionTab: View {
+struct VersionPage: View {
     @ObservedObject var updater: Updater
-
     var body: some View {
-        VStack(spacing: 14) {
-            Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 44)).foregroundStyle(.secondary)
-            Text("Version \(About.version)").foregroundStyle(.secondary)
-            Button("Check Latest Version") { updater.check() }.controlSize(.large).disabled(updater.busy)
-            if !updater.message.isEmpty { Text(updater.message).fixedSize(horizontal: false, vertical: true) }
-            if updater.busy { ProgressView().controlSize(.small) }
-            else if updater.canUpdate {
-                Button("Update") { updater.update() }.controlSize(.large).buttonStyle(.borderedProminent)
-                Text("LLDX will close and reopen by itself.").font(.callout).foregroundStyle(.secondary)
-            }
+        Header(page: .version, text: "LLDX \(About.version) is installed.")
+        Section {
+            VStack(spacing: 10) {
+                Button("Check for Updates") { updater.check() }.controlSize(.large).disabled(updater.busy)
+                if !updater.message.isEmpty { Text(updater.message).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true) }
+                if updater.busy { ProgressView().controlSize(.small) }
+                else if updater.canUpdate {
+                    Button("Update") { updater.update() }.controlSize(.large).buttonStyle(.borderedProminent)
+                    Text("LLDX will close and reopen by itself.").font(.callout).foregroundStyle(.secondary)
+                }
+            }.frame(maxWidth: .infinity).padding(.vertical, 6)
         }
-        .multilineTextAlignment(.center).padding(.horizontal, 20)
     }
 }

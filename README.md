@@ -18,16 +18,17 @@ LLDX shows your Mac's picture only. It does not send sound, and touching the dev
 - **Mirror:** show the same picture as your Mac's screen.
 - **Extend:** use the device as an extra display with its own space for windows.
 - **Asks when you plug in:** LLDX finds the device, opens the receiver, and asks how you want to use it. It remembers your last settings for each device.
-- **Display Preferences:**
+- **One Settings window,** laid out like the Mac's System Settings: Display, Android App, App Version and About.
+- **Display settings for each device,** which you can change even when it isn't connected. LLDX remembers a device after its first connection. **New Devices** sets what a device starts with.
   - **Aspect ratio:** Native, 21:9, 18:9, 16:9, 16:10, 5:4 or 4:3.
   - **Resolution:** the device's own resolution and smaller sizes. Only sizes the device can play are offered.
   - **Refresh rate:** 30, 60, 90, 120, 144, 165 or 185 Hz, depending on the device, the resolution and the Mac.
   - **Larger text (Retina):** sharper, larger text when extending.
 - **Live performance** in the menu bar menu while streaming.
-- **Installs and updates the Android app** over the cable, after asking you. You can also press **Install App on Device** in **About LLDX > Android App**. If the device has several profiles, such as Work, it goes to the one you are using.
+- **Installs and updates the Android app** over the cable, after asking you. You can also press **Install App on Device** in **Settings > Android App**. If the device has several profiles, such as Work, it goes to the one you are using.
 - **Sets up `adb` for you:** if your Mac doesn't have Google's tool for connecting to Android devices, LLDX offers to download it from Google. No Terminal needed.
-- **Updates itself when you ask:** press **Check Latest Version** in **About LLDX > Version**. If there is a newer version, **Update** installs it and reopens LLDX.
-- **Official Github** button in **About LLDX**, which opens this page.
+- **Updates itself when you ask:** press **Check for Updates** in **Settings > App Version**. If there is a newer version, **Update** installs it and reopens LLDX.
+- **Official Github** button in **Settings > About**, which opens this page.
 - **High refresh rate:** if the device's refresh rate limit is lower than the rate you chose, LLDX raises it while streaming and puts it back afterwards.
 
 ### On the Android device
@@ -93,7 +94,7 @@ You need an Apple silicon Mac with macOS 13 or later, an Android 8.0 or later ta
 2. In Developer options, turn on **USB debugging**.
 3. Plug in the cable and accept the prompt.
 
-The Mac then offers to install the Android app. If it doesn't, click the LLDX icon in the menu bar, open **About LLDX > Android App** and press **Install App on Device**. After that, choose **Mirror** or **Extend**.
+The Mac then offers to install the Android app. If it doesn't, click the LLDX icon in the menu bar, open **Settings > Android App** and press **Install App on Device**. After that, choose **Mirror** or **Extend**.
 
 ### Build it yourself
 

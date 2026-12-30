@@ -7,8 +7,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let watcher = DeviceWatcher()
     private let work = DispatchQueue(label: "cabledisplay.adb")
     private var item: NSStatusItem!
-    private var window: NSWindow?
-    private var aboutWindow: NSWindow?
+    private var settingsWindow: NSWindow?
+    private var closeAfterChoice = false // LLDX opened Settings itself, to ask
     private var setupWindow: NSWindow?
     private let setup = AdbSetup()
     private let updater = Updater()
@@ -26,6 +26,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let defaults = UserDefaults.standard
     private let apk = Bundle.main.resourceURL!.appendingPathComponent("receiver.apk").path
     private lazy var installer = Installer(apk: apk)
+    private let display = DisplaySettings()
+    private lazy var settings = SettingsModel(display: display, installer: installer, updater: updater)
 
     private lazy var token: String = {
         if let t = defaults.string(forKey: "token") { return t }
@@ -39,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ n: Notification) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         item.button?.image = NSImage(systemSymbolName: "laptopcomputer.and.iphone", accessibilityDescription: "LLDX")
+        settings.start = { [weak self] in self?.chose($0, $1) }
         installer.onReady = { [weak self] s in self?.installed(s) }
         updater.onInstalled = { Updater.reopen(Bundle.main.bundleURL) }
         refreshMenu()
@@ -71,7 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             setupWindow = Placement.window("Set Up LLDX", SetupView(setup: setup))
         }
-        if let setupWindow { Placement.show(setupWindow, beside: [window, aboutWindow]) }
+        if let setupWindow { Placement.show(setupWindow, beside: [settingsWindow]) }
     }
 
     func applicationWillTerminate(_ n: Notification) {
@@ -101,7 +104,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         virtual = nil
         client?.close()
         client = nil
-        window?.close()
+        display.disconnect()
+        if closeAfterChoice { closeAfterChoice = false; settingsWindow?.close() }
         setStatus("Connect an Android device by USB")
     }
 
@@ -123,7 +127,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 NSApp.activate(ignoringOtherApps: true)
                 guard a.runModal() == .alertFirstButtonReturn else {
                     declined.insert(s); serial = nil
-                    return setStatus("App not installed. Install it from About LLDX.")
+                    return setStatus("App not installed. Install it from Settings.")
                 }
                 guard serial == s else { return }
                 setStatus("Installing receiver…")
@@ -162,6 +166,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         c.onClose = { [weak self, weak c] in self?.main {
             guard let self, self.client === c else { return }
             self.client = nil
+            self.display.disconnect()
             self.stopStream()
             if self.serial != nil { self.setStatus("Open LLDX on the device to continue") }
         } }
@@ -169,36 +174,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let now = Modes.carry(was, from: old, to: h)
             choice = now
             virtual = nil // The extra display must be made again in the new shape
-            if let d = try? JSONEncoder().encode(now) { defaults.set(d, forKey: "choice." + h.model) }
         }
         shape = c.hello
+        if let h = c.hello { display.connect(h) }
         // Coming back from the home screen resumes the same session; otherwise ask.
-        if choice == nil, defaults.integer(forKey: "debug.autostart") == 1, let h = c.hello,
-           let d = defaults.data(forKey: "choice." + h.model), let saved = try? JSONDecoder().decode(Choice.self, from: d) {
-            choice = saved.valid(for: h) ? saved : .standard(for: h)
+        if choice == nil, defaults.integer(forKey: "debug.autostart") == 1, let h = c.hello, let e = display.settings(for: h.model) {
+            return chose(e.choice, e.device)
         }
-        if choice != nil {
-            startStream()
-            if window?.isVisible == true { ask() } // Show the new shape there too
-        } else { ask() }
+        if choice != nil { startStream() } else { ask() }
     }
 
-    @objc private func ask() {
+    /// A device is ready and waiting: show its settings, with Mirror and Extend.
+    private func ask() {
         guard let c = client, let h = c.hello else { return }
-        if streamer == nil { c.status("Choose Mirror or Extend on your Mac"); setStatus("Connected to \(h.model)") }
-        var start = Choice.standard(for: h)
-        if let d = defaults.data(forKey: "choice." + h.model), let saved = try? JSONDecoder().decode(Choice.self, from: d),
-           saved.valid(for: h) { start = saved }
-        window?.close()
-        let w = Placement.window("Display Preferences", Chooser(model: ChooserModel(start, h)) { [weak self] in self?.chose($0, $1) })
-        w.level = .floating
-        window = w
-        Placement.show(w, beside: [aboutWindow, setupWindow])
+        c.status("Choose Mirror or Extend on your Mac")
+        setStatus("Connected to \(h.model)")
+        if settingsWindow?.isVisible != true { closeAfterChoice = true }
+        show(.display)
+    }
+
+    private func show(_ page: Page) {
+        settings.page = page
+        let w = settingsWindow ?? SettingsWindow.make(settings)
+        settingsWindow = w
+        Placement.show(w, beside: [setupWindow])
+    }
+
+    @objc private func showDisplay() {
+        closeAfterChoice = false
+        if let c = display.connected { display.selected = c }
+        show(.display)
+    }
+
+    @objc private func showSettings() {
+        closeAfterChoice = false
+        show(settings.page)
     }
 
     private func chose(_ c: Choice, _ device: Hello) {
-        window?.close()
-        if let m = client?.hello?.model, let d = try? JSONEncoder().encode(c) { defaults.set(d, forKey: "choice." + m) }
+        if closeAfterChoice { closeAfterChoice = false; settingsWindow?.close() }
         stopStream()
         virtual = nil
         choice = c
@@ -247,6 +261,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         do {
             let s = try Streamer(client: c, size: size, fps: choice.fps, hevc: h.hevc)
             streamer = s
+            display.running = choice
             if let serial { work.async { PanelRate.raise(serial: serial, fps: choice.fps) } }
             setStatus("\(choice.kind == .mirror ? "Mirroring" : "Extending") at \(size.w) × \(size.h), \(choice.fps) Hz")
             s.onStats = { [weak self] st in self?.main {
@@ -283,6 +298,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         generation += 1
         streamer?.stop()
         streamer = nil
+        display.running = nil
         statsLine = nil
         panelRate = nil
         refreshMenu()
@@ -314,10 +330,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         e.append(nil)
         if Adb.path == nil { e.append(Entry(title: "Finish Setup…", symbol: "arrow.down.circle", action: #selector(showSetup), target: self)) }
-        if client != nil { e.append(Entry(title: "Display Preferences", symbol: "aspectratio", action: #selector(ask), target: self)) }
+        e.append(Entry(title: "Display Preferences", symbol: "aspectratio", action: #selector(showDisplay), target: self))
         if streamer != nil { e.append(Entry(title: "Stop", symbol: "stop.circle", action: #selector(endSession), target: self)) }
         if e.last.flatMap({ $0 }) != nil { e.append(nil) }
-        e.append(Entry(title: "About LLDX", symbol: "info.circle", action: #selector(about), target: self))
+        e.append(Entry(title: "Settings…", symbol: "gearshape", action: #selector(showSettings), target: self, key: ","))
         e.append(Entry(title: "Quit LLDX", symbol: "power", action: #selector(NSApplication.terminate(_:)), target: NSApp, key: "q"))
 
         let m = item.menu ?? NSMenu()
@@ -342,12 +358,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             m.addItem(i)
         }
         item.menu = m
-    }
-
-    @objc private func about() {
-        if aboutWindow == nil {
-            aboutWindow = Placement.window("About LLDX", AboutWindow(installer: installer, updater: updater))
-        }
-        if let aboutWindow { Placement.show(aboutWindow, beside: [window, setupWindow]) }
     }
 }

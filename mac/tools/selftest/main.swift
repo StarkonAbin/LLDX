@@ -136,7 +136,7 @@ case "modes":
     let phone = Hello(token: "", model: "", w: 2400, h: 1080, rates: [60, 90], hevc: false)
     check(rates(2400, 1080, phone) == [30, 60, 90], "90 Hz phone from receiver version 1")
     var panel = qhd; panel.aspect = "Native"; panel.panelW = 3168; panel.panelH = 1440
-    let m = ChooserModel(Choice(kind: .extend, size: Size(w: 3168, h: 1440), fps: 144, retina: true), panel)
+    let m = DeviceSettings(Choice(kind: .extend, size: Size(w: 3168, h: 1440), fps: 144, retina: true), panel)
     m.aspect = "16:9"
     check(m.choice.size == Size(w: 2560, h: 1440) && m.choice.valid(for: m.device), "picking 16:9 updates the resolution")
     m.aspect = "4:3"; m.aspect = "Native"
@@ -202,19 +202,15 @@ case "updater": // The Version tab's buttons on a copy of the app: updater APP V
     if u.canUpdate { u.update(); wait(); print("  " + u.message) }
     if a.count > 5 { check(!installed && number() == before && u.message.contains(a[5]), "left alone: \(a[5])") }
     else { check(installed && number() != before, "updated \(before) to \(number())") }
-case "windows": // Opens Display Preferences and About in both orders; they must never overlap
-    let h = Hello(token: "", model: "Test", w: 2560, h: 1600, rates: [60, 120, 165], hevc: true, decodeFps: 486, aspect: "Native", panelW: 2560, panelH: 1600)
-    func make(_ v: AnyView, _ level: NSWindow.Level) -> NSWindow {
-        let w = Placement.window("Test", v); w.level = level; return w
-    }
+case "windows": // Opens Settings and Set Up in both orders; they must never overlap
     _ = NSApplication.shared
+    let test = SettingsModel(display: DisplaySettings(store: UserDefaults(suiteName: "lldx.selftest")!), installer: Installer(apk: ""), updater: Updater())
     let area = NSScreen.main!.visibleFrame
-    let prefs = { make(AnyView(Chooser(model: ChooserModel(.standard(for: h), h)) { _, _ in }), .floating) }
-    let info = { make(AnyView(AboutWindow(installer: Installer(apk: ""), updater: Updater())), .normal) }
-    for (name, first, second) in [("Display Preferences, then About", prefs(), info()), ("About, then Display Preferences", info(), prefs())] {
-        Placement.show(first, beside: [second]); let start = first.frame
+    let set = { SettingsWindow.make(test) }, up = { Placement.window("Test", SetupView(setup: AdbSetup())) }
+    for (name, first, second) in [("Settings, then Set Up", set(), up()), ("Set Up, then Settings", up(), set())] {
+        Placement.show(first, beside: [second])
         Placement.show(second, beside: [first]); RunLoop.main.run(until: Date() + 0.4)
-        check(!first.frame.intersects(second.frame) && area.contains(second.frame) && first.frame == start, "\(name): \(first.frame) \(second.frame)")
+        check(!first.frame.intersects(second.frame) && area.contains(second.frame) && area.contains(first.frame), "\(name): \(first.frame) \(second.frame)")
         let there = second.frame; second.orderOut(nil); Placement.show(second, beside: [first])
         check(second.frame == there, "reopening it leaves it in place")
         first.close(); second.close()
@@ -224,22 +220,52 @@ case "windows": // Opens Display Preferences and About in both orders; they must
         let o = NSRect(x: x, y: y, width: 360, height: 360), r = NSRect(origin: Placement.origin(for: o, avoiding: [o], in: screen), size: f.size)
         check(!r.intersects(o) && screen.contains(r), "first window at \(x),\(y): second at \(r.origin)")
     }
-case "menus": // Uses the menus in Display Preferences as a click would
-    let h = Hello(token: "", model: "Test", w: 2560, h: 1600, rates: [60, 120, 165], hevc: true, decodeFps: 486, aspect: "Native", panelW: 2560, panelH: 1600)
-    let m = ChooserModel(.standard(for: h), h)
+case "menus": // Uses the menus on the Display page as a click would
+    let suite = UserDefaults(suiteName: "lldx.selftest")!; suite.removePersistentDomain(forName: "lldx.selftest")
+    defer { suite.removePersistentDomain(forName: "lldx.selftest") }
+    let h = Hello(token: "secret", model: "Test", w: 2560, h: 1600, rates: [60, 120, 165], hevc: true, decodeFps: 486, aspect: "Native", panelW: 2560, panelH: 1600)
+    let d = DisplaySettings(store: suite)
     _ = NSApplication.shared
-    let w = Placement.window("Test", Chooser(model: m) { _, _ in }); w.setFrameOrigin(NSPoint(x: -5000, y: -5000)); w.orderBack(nil)
+    let w = SettingsWindow.make(SettingsModel(display: d, installer: Installer(apk: ""), updater: Updater())); w.setFrameOrigin(NSPoint(x: -5000, y: -5000)); w.orderBack(nil)
     func spin() { RunLoop.main.run(until: Date() + 0.3) }
     func all(_ v: NSView) -> [NSPopUpButton] { (v as? NSPopUpButton).map { [$0] } ?? v.subviews.flatMap(all) }
     func menu(_ n: String) -> NSPopUpButton { all(w.contentView!).first { $0.accessibilityLabel() == n }! }
     func pick(_ n: String, _ i: Int) { let b = menu(n); b.selectItem(at: i); b.sendAction(b.action, to: b.target); spin() }
     spin()
-    check(all(w.contentView!).count == 3 && Set(all(w.contentView!).map(\.frame.width)).count == 1, "three menus, all \(menu("Resolution").frame.width) wide")
-    pick("Refresh rate", menu("Refresh rate").numberOfItems - 1); check(m.choice.fps == 165, "refresh rate \(m.choice.fps)")
-    pick("Resolution", 1); check(m.choice.size == Modes.sizes(for: h)[1], "resolution \(m.choice.size)")
-    check(menu("Refresh rate").titleOfSelectedItem!.hasPrefix("\(m.choice.fps) Hz"), "refresh rate menu follows: \(menu("Refresh rate").titleOfSelectedItem!)")
-    pick("Aspect ratio", m.aspects.firstIndex(of: "16:9")!); check(m.aspect == "16:9" && m.device.w * 9 == m.device.h * 16, "aspect ratio \(m.aspect), \(m.device.w) × \(m.device.h)")
-    check(menu("Resolution").itemTitles.count == Modes.sizes(for: m.device).count && menu("Resolution").titleOfSelectedItem!.hasPrefix("\(m.choice.size.w) "), "resolution menu follows: \(menu("Resolution").titleOfSelectedItem!)")
+    check(d.known.isEmpty && menu("Device").itemTitles == ["New Devices"] && all(w.contentView!).count == 4, "never connected: settings for new devices")
+    pick("Resolution", 2); pick("Refresh Rate", 3); check(d.starting.lines == 1440 && d.starting.fps == 120, "new devices: up to 1440p, 120 Hz")
+    d.connect(h); d.disconnect(); spin()
+    var m = d.editor!
+    check(menu("Device").itemTitles == ["Test", "New Devices"] && m.choice.size == Size(w: 2304, h: 1440) && m.fps == 120, "a new device starts with those, and is remembered")
+    check(Set(all(w.contentView!).map(\.frame.width)).count == 1, "all menus \(menu("Resolution").frame.width) wide")
+    pick("Resolution", 0); pick("Refresh Rate", menu("Refresh Rate").numberOfItems - 1); check(m.size.w == 2560 && m.fps == 165, "unplugged: resolution and refresh rate change")
+    pick("Resolution", 1); check(menu("Refresh Rate").titleOfSelectedItem!.hasPrefix("\(m.fps) Hz"), "refresh rate menu follows: \(menu("Refresh Rate").titleOfSelectedItem!)")
+    pick("Aspect Ratio", m.aspects.firstIndex(of: "16:9")!)
+    check(m.aspect == "16:9" && menu("Resolution").itemTitles.count == Modes.sizes(for: m.device).count && menu("Resolution").titleOfSelectedItem!.hasPrefix("\(m.size.w) "), "resolution menu follows 16:9: \(menu("Resolution").titleOfSelectedItem!)")
+    pick("Device", 1); check(d.editor == nil && menu("Resolution").titleOfSelectedItem == "Up to 1440p", "switching to New Devices")
+    pick("Device", 0); check(d.editor!.aspect == "16:9", "and back")
+case "saved": // Display settings while a device comes and goes
+    let suite = UserDefaults(suiteName: "lldx.selftest2")!; suite.removePersistentDomain(forName: "lldx.selftest2")
+    defer { suite.removePersistentDomain(forName: "lldx.selftest2") }
+    func open() -> DisplaySettings { DisplaySettings(store: suite) } // As if LLDX were reopened
+    let h = Hello(token: "secret", model: "Test", w: 2560, h: 1600, rates: [60, 120, 165], hevc: true, decodeFps: 486, aspect: "Native", panelW: 2560, panelH: 1600)
+    var d = open(); check(d.selected == DisplaySettings.newDevices && d.editor == nil, "starts empty")
+    d.connect(h); check(d.connected == "Test" && d.editor!.choice == .standard(for: h), "first connection: standard settings")
+    check(!suite.dictionaryRepresentation().values.contains { ($0 as? Data).map { String(decoding: $0, as: UTF8.self).contains("secret") } ?? false }, "the pairing token is not saved")
+    d = open(); check(d.selected == "Test" && d.connected == nil && d.editor != nil, "reopened: the device is still listed")
+    d.editor!.fps = 120; d.editor!.aspect = "16:9"; d.editor!.retina = false
+    let want = d.editor!.choice
+    d = open(); check(d.editor!.choice == want && d.editor!.aspect == "16:9", "changes made while unplugged are kept: \(want.size.w) × \(want.size.h), \(want.fps) Hz")
+    d.connect(h); check(d.editor!.choice == want && d.editor!.aspect == "16:9" && d.editor!.actual.aspect == "Native", "plugging in keeps them, ready to send 16:9 to the device")
+    d.connect(Modes.reshape(h, to: "16:9")); check(d.editor!.choice == want && d.editor!.actual.aspect == "16:9" && suite.string(forKey: "aspect.Test") == nil, "the device switched to 16:9")
+    d.editor!.aspect = "4:3"
+    d.connect(Modes.reshape(h, to: "21:9")); check(d.editor!.aspect == "21:9" && d.editor!.choice.valid(for: d.editor!.device), "a change on the device itself wins while connected")
+    d.starting = Starting(aspect: "4:3", lines: 1080, fps: 185, retina: false)
+    var other = h; other.model = "Other"; other.rates = [60, 90]
+    d.connect(other); let e = d.editor!
+    check(e.aspect == "4:3" && e.size.h <= 1080 && e.fps == 90 && !e.retina && d.known == ["Other", "Test"], "new devices use the starting settings: \(e.size.w) × \(e.size.h), \(e.fps) Hz")
+    suite.set(Data("junk".utf8), forKey: "choice.Test"); suite.set(Data("junk".utf8), forKey: "starting")
+    d = open(); d.selected = "Test"; check(d.editor!.choice.valid(for: d.editor!.device), "damaged settings are replaced")
 case "installer": // What the Install App on Device button does: installer SERIAL APK [fails]
     let a = CommandLine.arguments, i = Installer(apk: a[3])
     var done = ""
@@ -301,24 +327,24 @@ case "display": // One display per process, as in the app: display 2560 1600 60 
         exit(failed ? 1 : 0)
     }
     NSApplication.shared.run() // macOS only refreshes the display list inside a real event loop.
-case "window": // Renders a window to a PNG: window chooser|about|android|setup|version|version-new out.png
-    let h = Hello(token: "", model: "LENOVO Legion Tab", w: 2560, h: 1600, rates: [60, 120, 165], hevc: true, decodeFps: 486, aspect: "Native", panelW: 2560, panelH: 1600)
-    let demo = Installer(apk: "")
-    if CommandLine.arguments.count > 4 { demo.attached(Dictionary(uniqueKeysWithValues: CommandLine.arguments[4...].map { ($0, "device") })) }
-    NSApplication.shared.applicationIconImage = NSImage(contentsOfFile: "../assets/AppIcon.icns")
-    let versions = Updater(version: CommandLine.arguments[2] == "version-new" ? "0.0.1" : "999.0.0")
-    if CommandLine.arguments[2].hasPrefix("version") { versions.check(); while versions.busy { RunLoop.main.run(until: Date() + 0.05) } }
-    let view = CommandLine.arguments[2].hasPrefix("version") ? AnyView(VersionTab(updater: versions).frame(width: 328, height: 275)) : CommandLine.arguments[2] == "setup" ? AnyView(SetupView(setup: AdbSetup())) : CommandLine.arguments[2] == "about" ? AnyView(AboutWindow(installer: Installer(apk: ""), updater: Updater()))
-        : CommandLine.arguments[2] == "android" ? AnyView(AndroidApp(installer: demo).frame(width: 328, height: 250)) : AnyView(Chooser(model: ChooserModel(.standard(for: h), h)) { _, _ in })
-    if CommandLine.arguments[2] == "rates" { print(Modes.rates(for: Size(w: 2560, h: 1600), device: h)) }
-    let win = NSWindow(contentViewController: NSHostingController(rootView: view))
-    NSApplication.shared.appearance = NSAppearance(named: .aqua)
-    win.contentView!.wantsLayer = true; win.contentView!.layer!.backgroundColor = NSColor.white.cgColor
-    win.setFrameOrigin(NSPoint(x: -5000, y: -5000)); win.orderBack(nil)
-    RunLoop.main.run(until: Date() + 0.5)
-    let v = win.contentView!, rep = v.bitmapImageRepForCachingDisplay(in: v.bounds)!
-    v.cacheDisplay(in: v.bounds, to: rep)
-    try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: CommandLine.arguments[3]))
+case "window": // Shows a Settings page for a few seconds, to be captured: window PAGE|setup [light|dark] [new|connected|running|update]
+    let a = CommandLine.arguments + ["", ""], app = NSApplication.shared
+    app.setActivationPolicy(.accessory)
+    app.appearance = NSAppearance(named: a[3] == "dark" ? .darkAqua : .aqua)
+    app.applicationIconImage = NSImage(contentsOfFile: "../assets/AppIcon.icns")
+    let suite = UserDefaults(suiteName: "lldx.selftest3")!; suite.removePersistentDomain(forName: "lldx.selftest3")
+    let d = DisplaySettings(store: suite), u = Updater(version: a[4] == "update" ? "0.0.1" : "999.0.0")
+    if a[4] != "new" { d.connect(Hello(token: "", model: "LENOVO Legion Tab", w: 2560, h: 1600, rates: [60, 120, 165], hevc: true, decodeFps: 486, aspect: "Native", panelW: 2560, panelH: 1600)) }
+    if a[4] == "running" { d.running = d.editor!.choice; d.editor!.fps = 120 } else if a[4] != "connected" { d.disconnect() }
+    suite.removePersistentDomain(forName: "lldx.selftest3")
+    if a[2] == "version" { u.check() }
+    let m = SettingsModel(display: d, installer: Installer(apk: ""), updater: u)
+    m.page = ["display": .display, "android": .android, "version": .version, "about": .about][a[2]] ?? .display
+    let w = a[2] == "setup" ? Placement.window("Set Up LLDX", SetupView(setup: AdbSetup())) : SettingsWindow.make(m)
+    w.orderFrontRegardless()
+    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { print(w.windowNumber); fflush(stdout) }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 6) { exit(0) }
+    app.run()
 default: print("usage: selftest modes | stream | display W H FPS [retina]")
 }
 exit(failed ? 1 : 0)

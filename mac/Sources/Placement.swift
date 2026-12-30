@@ -18,6 +18,12 @@ enum Placement {
         let open = others.compactMap { $0 }.filter { $0 !== w && $0.isVisible }
         if let area = (open.first?.screen ?? w.screen ?? NSScreen.main)?.visibleFrame {
             w.setFrameOrigin(origin(for: w.frame, avoiding: open.map(\.frame), in: area))
+            // No room beside it where it is: centre the pair.
+            if open.count == 1, let o = open.first, o.frame.intersects(w.frame), o.frame.width + 16 + w.frame.width <= area.width {
+                let x = area.midX - (o.frame.width + 16 + w.frame.width) / 2, top = max(o.frame.maxY, area.minY + w.frame.height)
+                o.setFrameOrigin(NSPoint(x: x, y: top - o.frame.height))
+                w.setFrameOrigin(NSPoint(x: x + o.frame.width + 16, y: top - w.frame.height))
+            }
         }
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)

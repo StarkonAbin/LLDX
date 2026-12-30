@@ -2,6 +2,12 @@
 
 A.B.C: A is set by the owner, B is a new feature, C is a fix or revision. Before 0.3.0 the last number rose with every build.
 
+## 0.9.0
+- One Settings window, laid out like System Settings: Display, Android App, App Version and About. It replaces the separate Display Preferences and About windows. "Display Preferences" in the menu opens it at Display.
+- Display settings can be changed while a device is unplugged. LLDX remembers each device after its first connection, and sends it a new aspect ratio when it is next used.
+- "New Devices" sets what a device starts with the first time it is connected.
+- "Check Latest Version" is now "Check for Updates".
+
 ## 0.8.4
 Everything new since 0.7.0. Versions 0.8.0 to 0.8.3 were not published.
 
