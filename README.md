@@ -15,6 +15,8 @@ LLDX shows your Mac's picture only. It does not send sound, and touching the dev
 
 ## All LLDX functions
 
+<p align="center"><img src="docs/images/settings.png" width="900" alt="The LLDX Settings window on its Display page, with a connected tablet and its aspect ratio, resolution, refresh rate and larger text settings"></p>
+
 ### On the Mac
 
 - **Mirror:** show the same picture as your Mac's screen.
