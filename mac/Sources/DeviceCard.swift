@@ -29,25 +29,18 @@ struct DeviceCard: View {
     }
 }
 
-/// A phone standing up or a tablet lying down, in the proportions of the real screen.
+/// A phone standing up or a tablet lying down, in the proportions of the real screen, drawn like the one in LLDX's icon.
 struct DevicePicture: View {
     let width: Int, height: Int
     private var ratio: CGFloat { CGFloat(max(width, height)) / CGFloat(max(1, min(width, height))) }
-    var isPhone: Bool { ratio > 1.9 } // Tablets and open foldables are squarer
+    private var isPhone: Bool { ratio > 1.9 } // Tablets and open foldables are squarer
+    private let orange = Color(red: 0.96, green: 0.35, blue: 0.05)
 
     var body: some View {
-        let bezel: CGFloat = isPhone ? 2.5 : 4, corner: CGFloat = isPhone ? 7 : 6
-        RoundedRectangle(cornerRadius: corner, style: .continuous).fill(Color(white: 0.13))
-            .overlay(RoundedRectangle(cornerRadius: corner, style: .continuous).strokeBorder(Color(white: 0.45), lineWidth: 0.75))
-            .overlay(
-                LinearGradient(colors: [Color(red: 0.36, green: 0.62, blue: 1), Color(red: 0.15, green: 0.31, blue: 0.86), Color(red: 1, green: 0.45, blue: 0.15)],
-                               startPoint: .topLeading, endPoint: .bottomTrailing)
-                    .clipShape(RoundedRectangle(cornerRadius: corner - bezel * 0.7, style: .continuous)).padding(bezel))
-            .overlay(alignment: isPhone ? .top : .trailing) {
-                Circle().fill(.black).frame(width: isPhone ? 3.5 : 2, height: isPhone ? 3.5 : 2).padding(isPhone ? 5 : 1)
-            }
+        RoundedRectangle(cornerRadius: 7, style: .continuous).fill(.white)
+            .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(orange, lineWidth: 3))
+            .overlay(alignment: isPhone ? .top : .trailing) { Circle().fill(orange).frame(width: 3.5, height: 3.5).padding(6) }
             .aspectRatio(isPhone ? 1 / ratio : ratio, contentMode: .fit)
-            .shadow(color: .black.opacity(0.25), radius: 3, y: 2)
             .accessibilityHidden(true)
     }
 }

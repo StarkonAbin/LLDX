@@ -2,6 +2,9 @@
 
 A.B.C: A is set by the owner, B is a new feature, C is a fix or revision. Before 0.3.0 the last number rose with every build.
 
+## 0.9.2
+- The device in Settings is a simple outline, like the one in LLDX's icon.
+
 ## 0.9.1
 - The menu has Display Preferences and About LLDX, which open Settings at those pages, instead of a separate Settings item.
 - Settings shows a picture of the device with its name, resolution and refresh rate above the pages, and has less empty space at the top.
