@@ -3,7 +3,7 @@
 <h1 align="center">LLDX</h1>
 <p align="center"><b>Low Latency Display Extension</b><br>Use your Android tablet or phone as a second screen for your Mac, over a USB cable.</p>
 
-<p align="center"><img src="docs/images/example.png" width="900" alt="A MacBook showing LLDX Settings, connected by a USB cable to an Android tablet that shows a second screen at 165 Hz"></p>
+<p align="center"><img src="docs/images/mac-and-tablet.png" width="900" alt="A MacBook showing LLDX Settings, connected by a USB cable to an Android tablet that shows a second screen at 165 Hz"></p>
 
 ## What is LLDX?
 
