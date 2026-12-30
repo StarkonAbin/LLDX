@@ -8,7 +8,7 @@ struct DeviceCard: View {
     var body: some View {
         HStack(spacing: 12) {
             DevicePicture(width: hello.map { $0.panelW ?? $0.w } ?? 16, height: hello.map { $0.panelH ?? $0.h } ?? 10)
-                .frame(width: 56, height: 74).opacity(settings.connected == nil ? 0.55 : 1)
+                .opacity(settings.connected == nil ? 0.55 : 1)
             VStack(alignment: .leading, spacing: 3) {
                 Text(hello?.model ?? "No Device").font(.headline).lineLimit(2)
                 Group {
@@ -22,9 +22,9 @@ struct DeviceCard: View {
                     }
                 }.font(.caption).foregroundStyle(.secondary)
             }.fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 24)
+        .frame(maxWidth: .infinity) // Centres the picture and text together
+        .padding(.horizontal, 12).padding(.top, 4).padding(.bottom, 24)
         .accessibilityElement(children: .combine)
     }
 }
@@ -41,7 +41,7 @@ struct DevicePicture: View {
         RoundedRectangle(cornerRadius: 7, style: .continuous).fill(.white)
             .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(gray, lineWidth: 3))
             .overlay(alignment: .top) { Circle().fill(gray).frame(width: 3.5, height: 3.5).padding(6) }
-            .aspectRatio(1 / ratio, contentMode: .fit)
+            .frame(width: 74 / ratio, height: 74)
             .compositingGroup().shadow(color: .black.opacity(scheme == .dark ? 0.5 : 0.22), radius: 5, y: 3)
             .accessibilityHidden(true)
     }

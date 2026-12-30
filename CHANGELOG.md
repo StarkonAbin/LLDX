@@ -2,24 +2,17 @@
 
 A.B.C: A is set by the owner, B is a new feature, C is a fix or revision. Before 0.3.0 the last number rose with every build.
 
-## 0.10.0
-- Settings has a How to Connect page: five steps for setting up a device, and what to try if it does not show up.
-- Tablets are drawn upright in Settings, like phones.
-
-## 0.9.3
-- The device in Settings is dark gray with a soft shadow, and has more space below it.
-
-## 0.9.2
-- The device in Settings is a simple outline, like the one in LLDX's icon.
-
-## 0.9.1
-- The menu has Display Preferences and About LLDX, which open Settings at those pages, instead of a separate Settings item.
-- Settings shows a picture of the device with its name, resolution and refresh rate above the pages, and has less empty space at the top.
-
 ## 0.9.0
-- One Settings window, laid out like System Settings: Display, Android App, App Version and About. It replaces the separate Display Preferences and About windows. "Display Preferences" in the menu opens it at Display.
-- Display settings can be changed while a device is unplugged. LLDX remembers each device after its first connection, and sends it a new aspect ratio when it is next used.
-- "New Devices" sets what a device starts with the first time it is connected.
+Everything new since 0.8.4.
+
+**New**
+- **One Settings window,** laid out like System Settings: Display, How to Connect, Android App, App Version and About. It replaces the separate Display Preferences and About windows. Display Preferences and About LLDX in the menu open it at those pages.
+- **Display settings without the device:** they can be changed while a device is unplugged. LLDX remembers each device after its first connection, and sends it a new aspect ratio when it is next used.
+- **New Devices** sets what a device starts with the first time it is connected.
+- **How to Connect:** five steps for setting up a device, and what to try if it does not show up.
+- The device is shown above the pages, with its name, resolution, refresh rate and whether it is connected.
+
+**Changed**
 - "Check Latest Version" is now "Check for Updates".
 
 ## 0.8.4
