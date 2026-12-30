@@ -2,11 +2,12 @@ import AppKit
 import SwiftUI
 
 enum Page: String, CaseIterable, Identifiable {
-    case display = "Display", android = "Android App", version = "App Version", about = "About"
+    case display = "Display", connect = "How to Connect", android = "Android App", version = "App Version", about = "About"
     var id: Self { self }
     var symbol: String {
         switch self {
         case .display: return "display"
+        case .connect: return "cable.connector"
         case .android: return "apps.iphone"
         case .version: return "arrow.triangle.2.circlepath"
         case .about: return "info"
@@ -15,6 +16,7 @@ enum Page: String, CaseIterable, Identifiable {
     var color: Color {
         switch self {
         case .display: return .blue
+        case .connect: return .purple
         case .android: return .green
         case .version: return .orange
         case .about: return .gray
@@ -82,6 +84,7 @@ struct Detail: View {
         Form {
             switch model.page {
             case .display: DisplayPage(settings: model.display) { model.start?($0, $1) }
+            case .connect: ConnectPage()
             case .android: AndroidPage(installer: model.installer)
             case .version: VersionPage(updater: model.updater)
             case .about: AboutPage()

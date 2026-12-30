@@ -8,7 +8,7 @@ struct DeviceCard: View {
     var body: some View {
         HStack(spacing: 12) {
             DevicePicture(width: hello.map { $0.panelW ?? $0.w } ?? 16, height: hello.map { $0.panelH ?? $0.h } ?? 10)
-                .frame(width: 70, height: 74).opacity(settings.connected == nil ? 0.55 : 1)
+                .frame(width: 56, height: 74).opacity(settings.connected == nil ? 0.55 : 1)
             VStack(alignment: .leading, spacing: 3) {
                 Text(hello?.model ?? "No Device").font(.headline).lineLimit(2)
                 Group {
@@ -29,11 +29,10 @@ struct DeviceCard: View {
     }
 }
 
-/// A phone standing up or a tablet lying down, in the proportions of the real screen.
+/// A phone or tablet standing up, in the proportions of the real screen.
 struct DevicePicture: View {
     let width: Int, height: Int
     private var ratio: CGFloat { CGFloat(max(width, height)) / CGFloat(max(1, min(width, height))) }
-    private var isPhone: Bool { ratio > 1.9 } // Tablets and open foldables are squarer
     @Environment(\.colorScheme) private var scheme
     /// Dark gray, a little lighter in dark mode so that it stands out from the sidebar.
     private var gray: Color { Color(white: scheme == .dark ? 0.42 : 0.27) }
@@ -41,8 +40,8 @@ struct DevicePicture: View {
     var body: some View {
         RoundedRectangle(cornerRadius: 7, style: .continuous).fill(.white)
             .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(gray, lineWidth: 3))
-            .overlay(alignment: isPhone ? .top : .trailing) { Circle().fill(gray).frame(width: 3.5, height: 3.5).padding(6) }
-            .aspectRatio(isPhone ? 1 / ratio : ratio, contentMode: .fit)
+            .overlay(alignment: .top) { Circle().fill(gray).frame(width: 3.5, height: 3.5).padding(6) }
+            .aspectRatio(1 / ratio, contentMode: .fit)
             .compositingGroup().shadow(color: .black.opacity(scheme == .dark ? 0.5 : 0.22), radius: 5, y: 3)
             .accessibilityHidden(true)
     }

@@ -2,6 +2,10 @@
 
 A.B.C: A is set by the owner, B is a new feature, C is a fix or revision. Before 0.3.0 the last number rose with every build.
 
+## 0.10.0
+- Settings has a How to Connect page: five steps for setting up a device, and what to try if it does not show up.
+- Tablets are drawn upright in Settings, like phones.
+
 ## 0.9.3
 - The device in Settings is dark gray with a soft shadow, and has more space below it.
 

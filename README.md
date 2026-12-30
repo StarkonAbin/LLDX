@@ -18,7 +18,7 @@ LLDX shows your Mac's picture only. It does not send sound, and touching the dev
 - **Mirror:** show the same picture as your Mac's screen.
 - **Extend:** use the device as an extra display with its own space for windows.
 - **Asks when you plug in:** LLDX finds the device, opens the receiver, and asks how you want to use it. It remembers your last settings for each device.
-- **One Settings window,** laid out like the Mac's System Settings: Display, Android App, App Version and About. Open it with **Display Preferences** or **About LLDX** in the menu.
+- **One Settings window,** laid out like the Mac's System Settings: Display, How to Connect, Android App, App Version and About. Open it with **Display Preferences** or **About LLDX** in the menu.
 - **Display settings for each device,** which you can change even when it isn't connected. LLDX remembers a device after its first connection. **New Devices** sets what a device starts with.
   - **Aspect ratio:** Native, 21:9, 18:9, 16:9, 16:10, 5:4 or 4:3.
   - **Resolution:** the device's own resolution and smaller sizes. Only sizes the device can play are offered.

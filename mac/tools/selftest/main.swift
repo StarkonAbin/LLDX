@@ -334,19 +334,21 @@ case "window": // Shows a Settings page for a few seconds, to be captured: windo
     app.setActivationPolicy(.accessory)
     app.appearance = NSAppearance(named: a[3] == "dark" ? .darkAqua : .aqua)
     app.applicationIconImage = NSImage(contentsOfFile: "../assets/AppIcon.icns")
-    let suite = UserDefaults(suiteName: "lldx.selftest3")!; suite.removePersistentDomain(forName: "lldx.selftest3")
+    let own = "lldx.selftest3.\(ProcessInfo.processInfo.processIdentifier)", suite = UserDefaults(suiteName: own)! // Several may run at once
+    ; suite.removePersistentDomain(forName: own)
     let d = DisplaySettings(store: suite), u = Updater(version: a[4] == "update" ? "0.0.1" : "999.0.0")
     if a[4] != "new" { d.connect(Hello(token: "", model: "LENOVO Legion Tab", w: 2560, h: 1600, rates: [60, 120, 165], hevc: true, decodeFps: 486, aspect: "Native", panelW: 2560, panelH: 1600)) }
     if a[4] == "phone" { d.connect(Hello(token: "", model: "vivo I2501", w: 3168, h: 1440, rates: [60, 120, 144], hevc: true, decodeFps: 465, aspect: "Native", panelW: 3168, panelH: 1440)) }
     if a[4] == "running" { d.running = d.editor!.choice; d.editor!.fps = 120 } else if a[4] != "connected" && a[4] != "phone" { d.disconnect() }
-    suite.removePersistentDomain(forName: "lldx.selftest3")
+    suite.removePersistentDomain(forName: own)
     if a[2] == "version" { u.check() }
     let m = SettingsModel(display: d, installer: Installer(apk: ""), updater: u)
-    m.page = ["display": .display, "android": .android, "version": .version, "about": .about][a[2]] ?? .display
+    m.page = ["display": .display, "connect": .connect, "android": .android, "version": .version, "about": .about][a[2]] ?? .display
     let w = a[2] == "setup" ? Placement.window("Set Up LLDX", SetupView(setup: AdbSetup())) : SettingsWindow.make(m)
+    if a[2] == "connect" { w.setContentSize(NSSize(width: 765, height: 860)) } // All of it, without scrolling
     w.orderFrontRegardless()
     DispatchQueue.main.asyncAfter(deadline: .now() + 2) { print(w.windowNumber); fflush(stdout) }
-    DispatchQueue.main.asyncAfter(deadline: .now() + 6) { exit(0) }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 6) { suite.removePersistentDomain(forName: own); exit(0) }
     app.run()
 default: print("usage: selftest modes | stream | display W H FPS [retina]")
 }
