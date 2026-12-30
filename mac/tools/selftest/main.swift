@@ -329,7 +329,7 @@ case "display": // One display per process, as in the app: display 2560 1600 60 
         exit(failed ? 1 : 0)
     }
     NSApplication.shared.run() // macOS only refreshes the display list inside a real event loop.
-case "window": // Shows a Settings page for a few seconds, to be captured: window PAGE|setup [light|dark] [new|connected|running|update|phone]
+case "window": // Shows a Settings page for a few seconds, to be captured: window PAGE|setup [light|dark] [new|connected|readme|running|update|phone]
     let a = CommandLine.arguments + ["", ""], app = NSApplication.shared
     app.setActivationPolicy(.accessory)
     app.appearance = NSAppearance(named: a[3] == "dark" ? .darkAqua : .aqua)
@@ -339,7 +339,7 @@ case "window": // Shows a Settings page for a few seconds, to be captured: windo
     let d = DisplaySettings(store: suite), u = Updater(version: a[4] == "update" ? "0.0.1" : "999.0.0")
     if a[4] != "new" { d.connect(Hello(token: "", model: "LENOVO Legion Tab", w: 2560, h: 1600, rates: [60, 120, 165], hevc: true, decodeFps: 486, aspect: "Native", panelW: 2560, panelH: 1600)) }
     if a[4] == "phone" { d.connect(Hello(token: "", model: "vivo I2501", w: 3168, h: 1440, rates: [60, 120, 144], hevc: true, decodeFps: 465, aspect: "Native", panelW: 3168, panelH: 1440)) }
-    if a[4] == "running" { d.running = d.editor!.choice; d.editor!.fps = 120 } else if a[4] != "connected" && a[4] != "phone" { d.disconnect() }
+    if a[4] == "running" { d.running = d.editor!.choice; d.editor!.fps = 120 } else if a[4] == "readme" { d.editor!.fps = 165 } else if a[4] != "connected" && a[4] != "phone" { d.disconnect() }
     suite.removePersistentDomain(forName: own)
     if a[2] == "version" { u.check() }
     let m = SettingsModel(display: d, installer: Installer(apk: ""), updater: u)
