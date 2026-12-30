@@ -2,6 +2,9 @@
 
 A.B.C: A is set by the owner, B is a new feature, C is a fix or revision. Before 0.3.0 the last number rose with every build.
 
+## 0.9.1
+- All icons in Settings have a soft shadow.
+
 ## 0.9.0
 Everything new since 0.8.4.
 

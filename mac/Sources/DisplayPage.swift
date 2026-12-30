@@ -58,7 +58,7 @@ private struct DeviceRows: View {
     }
 
     private func button(_ name: String, _ symbol: String, _ kind: Kind) -> some View {
-        Button { device.kind = kind; start(device.choice, hello) } label: { Label(name, systemImage: symbol).frame(maxWidth: .infinity) }
+        Button { device.kind = kind; start(device.choice, hello) } label: { Label { Text(name) } icon: { Image(systemName: symbol).iconShadow(16) }.frame(maxWidth: .infinity) }
     }
 }
 
@@ -77,7 +77,7 @@ private struct StartingRows: View {
 private struct RowLabel: View {
     let name: String, symbol: String
     var body: some View {
-        HStack(spacing: 8) { Image(systemName: symbol).foregroundStyle(.secondary).frame(width: 20); Text(name) }
+        HStack(spacing: 8) { Image(systemName: symbol).foregroundStyle(.secondary).frame(width: 20).iconShadow(16); Text(name) }
     }
 }
 

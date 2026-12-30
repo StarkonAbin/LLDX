@@ -21,7 +21,7 @@ struct ConnectPage: View {
             ForEach(Array(Self.steps.enumerated()), id: \.offset) { i, s in
                 HStack(alignment: .top, spacing: 12) {
                     Text("\(i + 1)").font(.callout.bold()).foregroundStyle(.white).frame(width: 24, height: 24)
-                        .background(Page.connect.color.gradient, in: Circle())
+                        .background(Page.connect.color.gradient, in: Circle()).iconShadow(24)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(s.0).font(.headline)
                         Text(s.1).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -32,7 +32,7 @@ struct ConnectPage: View {
         Section("Device not showing up?") {
             ForEach(Self.help, id: \.1) { symbol, text in
                 HStack(spacing: 12) {
-                    Image(systemName: symbol).foregroundStyle(.secondary).frame(width: 24)
+                    Image(systemName: symbol).foregroundStyle(.secondary).frame(width: 24).iconShadow(16)
                     Text(text).fixedSize(horizontal: false, vertical: true)
                 }
             }

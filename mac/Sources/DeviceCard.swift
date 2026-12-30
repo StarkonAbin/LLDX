@@ -42,7 +42,7 @@ struct DevicePicture: View {
             .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(gray, lineWidth: 3))
             .overlay(alignment: .top) { Circle().fill(gray).frame(width: 3.5, height: 3.5).padding(6) }
             .frame(width: 74 / ratio, height: 74)
-            .compositingGroup().shadow(color: .black.opacity(scheme == .dark ? 0.5 : 0.22), radius: 5, y: 3)
+            .iconShadow(74)
             .accessibilityHidden(true)
     }
 }

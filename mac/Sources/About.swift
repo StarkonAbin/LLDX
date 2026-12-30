@@ -10,7 +10,7 @@ struct AboutPage: View {
     var body: some View {
         Section {
             VStack(spacing: 8) {
-                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 112, height: 112)
+                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 112, height: 112).iconShadow(112)
                 Text("LLDX").font(.title.bold())
                 Text("Low Latency Display Extension")
                 Text("Version \(About.version)").foregroundStyle(.secondary).textSelection(.enabled)

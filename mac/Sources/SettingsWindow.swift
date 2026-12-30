@@ -64,6 +64,7 @@ struct PageIcon: View {
         Image(systemName: page.symbol).font(.system(size: size * 0.56, weight: .medium)).foregroundStyle(.white)
             .frame(width: size, height: size)
             .background(page.color.gradient, in: RoundedRectangle(cornerRadius: size * 0.24, style: .continuous))
+            .iconShadow(size)
     }
 }
 
