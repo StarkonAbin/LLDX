@@ -260,10 +260,12 @@ case "saved": // Display settings while a device comes and goes
     d.connect(Modes.reshape(h, to: "16:9")); check(d.editor!.choice == want && d.editor!.actual.aspect == "16:9" && suite.string(forKey: "aspect.Test") == nil, "the device switched to 16:9")
     d.editor!.aspect = "4:3"
     d.connect(Modes.reshape(h, to: "21:9")); check(d.editor!.aspect == "21:9" && d.editor!.choice.valid(for: d.editor!.device), "a change on the device itself wins while connected")
+    var plain = h; plain.model = "Plain"; d.connect(plain); d.disconnect()
     d.starting = Starting(aspect: "4:3", lines: 1080, fps: 185, retina: false)
+    check(d.settings(for: "Plain")!.choice == .standard(for: h) && d.settings(for: "Plain")!.aspect == "Native", "changing New Devices leaves known devices alone")
     var other = h; other.model = "Other"; other.rates = [60, 90]
     d.connect(other); let e = d.editor!
-    check(e.aspect == "4:3" && e.size.h <= 1080 && e.fps == 90 && !e.retina && d.known == ["Other", "Test"], "new devices use the starting settings: \(e.size.w) × \(e.size.h), \(e.fps) Hz")
+    check(e.aspect == "4:3" && e.size.h <= 1080 && e.fps == 90 && !e.retina && d.known == ["Other", "Plain", "Test"], "new devices use the starting settings: \(e.size.w) × \(e.size.h), \(e.fps) Hz")
     suite.set(Data("junk".utf8), forKey: "choice.Test"); suite.set(Data("junk".utf8), forKey: "starting")
     d = open(); d.selected = "Test"; check(d.editor!.choice.valid(for: d.editor!.device), "damaged settings are replaced")
 case "installer": // What the Install App on Device button does: installer SERIAL APK [fails]

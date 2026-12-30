@@ -109,6 +109,8 @@ final class DisplaySettings: ObservableObject {
         if let before, let now = settings(for: m), before.device.w != now.device.w || before.device.h != now.device.h {
             put(Modes.carry(before.choice, from: before.device, to: now.device), "choice." + m)
         }
+        // From now on it has its own settings, whatever is chosen for new devices later.
+        if store.data(forKey: "choice." + m) == nil, let s = settings(for: m) { put(s.choice, "choice." + m) }
         list()
         connected = m
         selected = m
