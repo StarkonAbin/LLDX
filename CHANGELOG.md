@@ -2,6 +2,9 @@
 
 A.B.C: A is set by the owner, B is a new feature, C is a fix or revision. Before 0.3.0 the last number rose with every build.
 
+## 0.9.3
+- The device in Settings is dark gray with a soft shadow, and has more space below it.
+
 ## 0.9.2
 - The device in Settings is a simple outline, like the one in LLDX's icon.
 
