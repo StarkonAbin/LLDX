@@ -37,18 +37,20 @@ enum SettingsWindow {
         let split = NSSplitViewController()
         let side = NSSplitViewItem(sidebarWithViewController: NSHostingController(rootView: Sidebar(model: m)))
         side.canCollapse = false
-        side.minimumThickness = 200; side.maximumThickness = 200
+        side.minimumThickness = 225; side.maximumThickness = 225
         let detail = NSSplitViewItem(viewController: NSHostingController(rootView: Detail(model: m)))
         detail.minimumThickness = 480
+        detail.titlebarSeparatorStyle = .none
         split.addSplitViewItem(side); split.addSplitViewItem(detail)
         let w = NSWindow(contentViewController: split)
         w.title = "LLDX Settings"
         w.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
-        w.toolbar = NSToolbar() // Gives the title bar its System Settings height
+        w.toolbar = NSToolbar() // Rounds the window like System Settings
         w.toolbarStyle = .unified
+        w.titlebarAppearsTransparent = true // The page starts right below the title, see Detail
         w.isReleasedWhenClosed = false
-        w.setContentSize(NSSize(width: 740, height: 590))
-        w.contentMinSize = NSSize(width: 700, height: 420)
+        w.setContentSize(NSSize(width: 765, height: 575))
+        w.contentMinSize = NSSize(width: 725, height: 420)
         w.center()
         return w
     }
@@ -70,7 +72,7 @@ struct Sidebar: View {
             ForEach(Page.allCases) { p in
                 HStack(spacing: 8) { PageIcon(page: p, size: 22); Text(p.rawValue) }.padding(.vertical, 2).tag(p)
             }
-        }.listStyle(.sidebar)
+        }.listStyle(.sidebar).safeAreaInset(edge: .top, spacing: 0) { DeviceCard(settings: model.display) }
     }
 }
 
@@ -85,6 +87,7 @@ struct Detail: View {
             case .about: AboutPage()
             }
         }.formStyle(.grouped)
+            .padding(.top, 34).ignoresSafeArea(.container, edges: .top) // The title bar would leave a wide gap below the title
     }
 }
 

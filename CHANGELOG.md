@@ -2,6 +2,10 @@
 
 A.B.C: A is set by the owner, B is a new feature, C is a fix or revision. Before 0.3.0 the last number rose with every build.
 
+## 0.9.1
+- The menu has Display Preferences and About LLDX, which open Settings at those pages, instead of a separate Settings item.
+- Settings shows a picture of the device with its name, resolution and refresh rate above the pages, and has less empty space at the top.
+
 ## 0.9.0
 - One Settings window, laid out like System Settings: Display, Android App, App Version and About. It replaces the separate Display Preferences and About windows. "Display Preferences" in the menu opens it at Display.
 - Display settings can be changed while a device is unplugged. LLDX remembers each device after its first connection, and sends it a new aspect ratio when it is next used.

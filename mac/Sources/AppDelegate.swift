@@ -206,9 +206,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         show(.display)
     }
 
-    @objc private func showSettings() {
+    @objc private func showAbout() {
         closeAfterChoice = false
-        show(settings.page)
+        show(.about)
     }
 
     private func chose(_ c: Choice, _ device: Hello) {
@@ -333,7 +333,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         e.append(Entry(title: "Display Preferences", symbol: "aspectratio", action: #selector(showDisplay), target: self))
         if streamer != nil { e.append(Entry(title: "Stop", symbol: "stop.circle", action: #selector(endSession), target: self)) }
         if e.last.flatMap({ $0 }) != nil { e.append(nil) }
-        e.append(Entry(title: "Settings…", symbol: "gearshape", action: #selector(showSettings), target: self, key: ","))
+        e.append(Entry(title: "About LLDX", symbol: "info.circle", action: #selector(showAbout), target: self))
         e.append(Entry(title: "Quit LLDX", symbol: "power", action: #selector(NSApplication.terminate(_:)), target: NSApp, key: "q"))
 
         let m = item.menu ?? NSMenu()
